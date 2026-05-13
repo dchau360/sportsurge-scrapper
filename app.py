@@ -23,6 +23,7 @@ _CAMOUFOX_OS = {"Darwin": "macos", "Windows": "windows", "Linux": "linux"}.get(p
 import requests as req_lib
 from flask import Flask, jsonify, render_template_string, Response, request
 from camoufox.async_api import AsyncCamoufox
+from extractors import decrypt as run_decrypt, ExtractError
 
 app = Flask(__name__)
 
@@ -365,6 +366,34 @@ def api_cache_clear():
     return jsonify({"ok": True})
 
 
+@app.route("/api/decrypt")
+def api_decrypt():
+    """
+    Resolve an embed/iframe URL into a directly-playable HLS URL plus required headers.
+    Returns 404 with `supported=false` if no extractor matches the host.
+    """
+    url = request.args.get("url")
+    if not url:
+        return jsonify({"error": "missing url"}), 400
+
+    key = f"decrypt:{url}"
+    if request.args.get("force") != "1":
+        cached = cache_get(key)
+        if cached:
+            return jsonify({**cached, "cached": True})
+
+    try:
+        result = run_decrypt(url)
+    except ExtractError as e:
+        return jsonify({"error": str(e), "supported": True, "cached": False}), 502
+
+    if result is None:
+        return jsonify({"supported": False, "cached": False}), 404
+
+    cache_set(key, result)
+    return jsonify({**result, "supported": True, "cached": False})
+
+
 STREAM_CONTENT_TYPES = re.compile(
     r"(mpegurl|x-mpegurl|mp2t|video/|octet-stream|application/vnd\.apple)",
     re.IGNORECASE,
@@ -411,7 +440,12 @@ def api_test_link():
 
 @app.route("/api/playlist.m3u")
 def api_playlist():
-    """Generate an M3U playlist from a list of stream URLs + optional game title."""
+    """
+    Generate an M3U playlist from a list of stream URLs + optional game title.
+
+    If a URL is a known embed (e.g. streams.center), it is decrypted server-side
+    into a direct m3u8 with `#EXTVLCOPT:http-referrer=` lines so VLC can play it.
+    """
     urls = request.args.getlist("url")
     title = request.args.get("title", "Sportsurge Stream")
     if not urls:
@@ -419,8 +453,24 @@ def api_playlist():
 
     lines = ["#EXTM3U"]
     for i, url in enumerate(urls, 1):
+        playable = url
+        referer = None
+        user_agent = None
+        try:
+            resolved = run_decrypt(url)
+            if resolved:
+                playable = resolved["m3u8"]
+                referer = resolved.get("referer")
+                user_agent = resolved.get("user_agent")
+        except ExtractError:
+            pass
+
         lines.append(f"#EXTINF:-1,{title} (Stream {i})")
-        lines.append(url)
+        if referer:
+            lines.append(f"#EXTVLCOPT:http-referrer={referer}")
+        if user_agent:
+            lines.append(f"#EXTVLCOPT:http-user-agent={user_agent}")
+        lines.append(playable)
 
     m3u = "\n".join(lines) + "\n"
     safe_title = re.sub(r'[^\w\s-]', '', title).strip().replace(' ', '_')[:60]
