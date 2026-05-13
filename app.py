@@ -37,6 +37,33 @@ _lock = threading.Lock()
 _browser_ready = False
 _browser_error = None
 
+# Daily cache — {key: (date_str, value)}. Invalidates on new calendar day or manual refresh.
+_cache = {}
+_cache_lock = threading.Lock()
+
+def _today():
+    return datetime.now().strftime("%Y-%m-%d")
+
+def cache_get(key):
+    with _cache_lock:
+        entry = _cache.get(key)
+        if entry and entry[0] == _today():
+            return entry[1]
+    return None
+
+def cache_set(key, value):
+    with _cache_lock:
+        _cache[key] = (_today(), value)
+
+def cache_clear(prefix=None):
+    with _cache_lock:
+        if prefix is None:
+            _cache.clear()
+        else:
+            for k in list(_cache.keys()):
+                if k.startswith(prefix):
+                    del _cache[k]
+
 BASE_URL = "https://v2.sportsurge.net/"
 
 SKIP_DOMAINS = re.compile(
@@ -266,29 +293,52 @@ def index():
     return render_template_string(HTML)
 
 
+def _is_force():
+    return request.args.get("force") == "1"
+
+
 @app.route("/api/home")
 def api_home():
+    if not _is_force():
+        cached = cache_get("home")
+        if cached:
+            return jsonify({**cached, "cached": True})
     with _lock:
         categories, games = run_async(_get_categories_and_games())
-    return jsonify({"categories": categories, "featured_games": games})
+    payload = {"categories": categories, "featured_games": games}
+    cache_set("home", payload)
+    return jsonify({**payload, "cached": False})
 
 
 @app.route("/api/category/<slug>")
 def api_category(slug):
+    key = f"category:{slug}"
+    if not _is_force():
+        cached = cache_get(key)
+        if cached:
+            return jsonify({**cached, "cached": True})
     with _lock:
         games = run_async(_get_category_games(slug))
-    return jsonify({"games": games})
+    payload = {"games": games}
+    cache_set(key, payload)
+    return jsonify({**payload, "cached": False})
 
 
 @app.route("/api/game-streams")
 def api_game_streams():
-    from flask import request
     game_url = request.args.get("url")
     if not game_url:
         return jsonify({"error": "missing url"}), 400
+    key = f"game-streams:{game_url}"
+    if not _is_force():
+        cached = cache_get(key)
+        if cached:
+            return jsonify({**cached, "cached": True})
     with _lock:
         sites = run_async(_get_stream_sites(game_url))
-    return jsonify({"stream_sites": sites})
+    payload = {"stream_sites": sites}
+    cache_set(key, payload)
+    return jsonify({**payload, "cached": False})
 
 
 @app.route("/api/deep-scrape")
@@ -296,9 +346,23 @@ def api_deep_scrape():
     site_url = request.args.get("url")
     if not site_url:
         return jsonify({"error": "missing url"}), 400
+    key = f"deep-scrape:{site_url}"
+    if not _is_force():
+        cached = cache_get(key)
+        if cached:
+            return jsonify({**cached, "cached": True})
     with _lock:
         result = run_async(_deep_scrape_site(site_url))
+    cache_set(key, result)
+    result["cached"] = False
     return jsonify(result)
+
+
+@app.route("/api/cache/clear", methods=["POST"])
+def api_cache_clear():
+    prefix = request.args.get("prefix")
+    cache_clear(prefix)
+    return jsonify({"ok": True})
 
 
 STREAM_CONTENT_TYPES = re.compile(
@@ -400,7 +464,12 @@ HTML = """<!DOCTYPE html>
   #header { padding: 14px 20px; background: #1a1a1a; border-bottom: 1px solid #2a2a2a;
             display: flex; align-items: center; gap: 12px; }
   #header h1 { font-size: 18px; color: #e84040; }
-  #breadcrumb { font-size: 12px; color: #555; }
+  #breadcrumb { font-size: 12px; color: #555; flex: 1; }
+  #refresh-btn { background: #222; color: #bbb; border: 1px solid #333; border-radius: 5px;
+                 padding: 6px 12px; font-size: 12px; cursor: pointer; transition: all 0.15s; }
+  #refresh-btn:hover { background: #2a2a2a; color: #fff; border-color: #e84040; }
+  #refresh-btn:disabled { opacity: 0.5; cursor: default; }
+  #refresh-btn.spinning span { display: inline-block; animation: spin 0.8s linear infinite; }
 
   /* Games panel */
   #games-panel { flex: 1; overflow-y: auto; padding: 16px; }
@@ -473,6 +542,7 @@ HTML = """<!DOCTYPE html>
   <div id="header">
     <h1>Sportsurge</h1>
     <span id="breadcrumb">Loading...</span>
+    <button id="refresh-btn" onclick="refresh()" title="Refresh current view"><span>↻</span> Refresh</button>
   </div>
   <div id="games-panel">
     <div class="loading-msg"><span class="spinner"></span> Connecting to Sportsurge...</div>
@@ -490,13 +560,19 @@ HTML = """<!DOCTYPE html>
 
 <script>
 let currentCategory = null;
+let currentCategoryEl = null;
 let currentGame = null;
+let featuredGamesCache = [];
+let forceRefresh = false;  // set true during manual refresh to bypass server cache
 let collectedStreams = [];
 let workingStreams = [];
 let streamGroups = [];       // [{site, urls}] for copy formatting
 let linkStatus = {};         // {url: true|false|null} — null = not tested yet
 
 async function fetchJSON(url) {
+  if (forceRefresh) {
+    url += (url.includes('?') ? '&' : '?') + 'force=1';
+  }
   const r = await fetch(url);
   return r.json();
 }
@@ -548,7 +624,34 @@ async function loadHome() {
   const ready = await waitForBrowser();
   if (!ready) return;
   const data = await fetchJSON('/api/home');
+  featuredGamesCache = data.featured_games || [];
   renderCategories(data.categories, data.featured_games);
+}
+
+async function refresh() {
+  const btn = document.getElementById('refresh-btn');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.classList.add('spinning');
+  forceRefresh = true;
+  try {
+    if (currentGame) {
+      const card = document.querySelector('.game-card.active');
+      await selectGame(currentGame, card || document.createElement('div'));
+    } else if (currentCategory && currentCategoryEl) {
+      await selectCategory({ slug: currentCategory, text: currentCategoryEl.textContent }, currentCategoryEl);
+    } else {
+      const gamesPanel = document.getElementById('games-panel');
+      gamesPanel.innerHTML = '<div class="loading-msg"><span class="spinner"></span> Refreshing...</div>';
+      const data = await fetchJSON('/api/home');
+      featuredGamesCache = data.featured_games || [];
+      renderGames(featuredGamesCache);
+    }
+  } finally {
+    forceRefresh = false;
+    btn.disabled = false;
+    btn.classList.remove('spinning');
+  }
 }
 
 function renderCategories(cats, featuredGames) {
@@ -563,8 +666,11 @@ function renderCategories(cats, featuredGames) {
     document.querySelectorAll('.cat').forEach(c => c.classList.remove('active'));
     all.classList.add('active');
     currentCategory = null;
+    currentCategoryEl = null;
+    currentGame = null;
+    hideStreams();
     document.getElementById('breadcrumb').textContent = 'Featured Games';
-    renderGames(featuredGames);
+    renderGames(featuredGamesCache);
   };
   list.appendChild(all);
 
@@ -585,6 +691,8 @@ async function selectCategory(cat, el) {
   document.querySelectorAll('.cat').forEach(c => c.classList.remove('active'));
   el.classList.add('active');
   currentCategory = cat.slug;
+  currentCategoryEl = el;
+  currentGame = null;
   document.getElementById('breadcrumb').textContent = cat.text;
 
   const gamesPanel = document.getElementById('games-panel');
