@@ -52,7 +52,7 @@ Opens at `http://localhost:5000`.
 ## Workflow
 
 1. Select a sport from the left sidebar
-2. Click a game — app auto-scrapes all 5 stream sites
+2. Click a game — app auto-scrapes first 5 stream sites
 3. Wait for status dots to resolve (green = working, red = dead)
 4. **Copy All Working Links** — copies streams to clipboard grouped by site
 5. **Export VLC Playlist** — downloads `.m3u` with all found stream URLs
