@@ -483,7 +483,7 @@ HTML = """<!DOCTYPE html>
   <h3 id="streams-title">Stream Links</h3>
   <div id="streams-list"></div>
   <div id="export-bar">
-    <button id="export-btn" onclick="exportPlaylist()">⬇ Export VLC Playlist (.m3u)</button>
+    <button id="export-btn" onclick="exportPlaylist()" title="Note: VLC often cannot play HLS streams. Use IINA, mpv, or paste URLs into VLC via Media > Open Network Stream instead.">⬇ Export .m3u (VLC may not play HLS)</button>
     <button id="copy-btn" onclick="copyAllLinks()">⧉ Copy All Working Links</button>
   </div>
 </div>
@@ -502,8 +502,36 @@ async function fetchJSON(url) {
 }
 
 async function waitForBrowser() {
-  document.getElementById('games-panel').innerHTML =
-    '<div class="loading-msg"><span class="spinner"></span> Starting browser — if Cloudflare shows a checkbox in the camoufox window, click it to continue.</div>';
+  document.getElementById('games-panel').innerHTML = `
+    <div style="max-width:520px;margin:30px auto;">
+      <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:10px;padding:24px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <span class="spinner"></span>
+          <span style="font-size:15px;font-weight:600;color:#fff;">Starting browser...</span>
+        </div>
+        <div style="background:#2a1a00;border:2px solid #f90;border-radius:8px;padding:16px;margin-bottom:16px;">
+          <div style="font-size:18px;font-weight:700;color:#f90;margin-bottom:8px;">⚠ Action Required</div>
+          <div style="font-size:13px;color:#ffd080;line-height:1.6;">
+            A <strong>camoufox browser window</strong> will open. If Cloudflare shows a security check, you must click the checkbox to continue.
+          </div>
+        </div>
+        <div style="background:#111;border:1px solid #333;border-radius:8px;padding:14px;font-size:12px;color:#aaa;">
+          <div style="margin-bottom:10px;color:#888;font-size:11px;text-transform:uppercase;letter-spacing:1px;">What to look for:</div>
+          <div style="background:#1e1e2e;border:1px solid #3a3a5a;border-radius:6px;padding:12px;font-family:monospace;font-size:12px;color:#ccc;line-height:1.8;">
+            <div style="color:#888;">┌─────────────────────────────────┐</div>
+            <div style="color:#ccc;">│  🔒 <span style="color:#fff;font-weight:600;">Verify you are human</span>         │</div>
+            <div style="color:#ccc;">│                                 │</div>
+            <div style="color:#ccc;">│  <span style="display:inline-block;width:14px;height:14px;border:2px solid #4af;border-radius:3px;vertical-align:middle;margin-right:6px;background:#0a1a3a;"></span> I am not a robot           │</div>
+            <div style="color:#ccc;">│                                 │</div>
+            <div style="color:#888;">│  Cloudflare                     │</div>
+            <div style="color:#888;">└─────────────────────────────────┘</div>
+          </div>
+          <div style="margin-top:10px;color:#f90;">👆 Click that checkbox in the camoufox window when it appears.</div>
+        </div>
+        <div style="margin-top:14px;font-size:11px;color:#555;text-align:center;">This only happens once per session.</div>
+      </div>
+    </div>
+  `;
   while (true) {
     const s = await fetchJSON('/api/status');
     if (s.error) {

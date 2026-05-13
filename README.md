@@ -59,14 +59,15 @@ Opens at `http://localhost:5000`.
 
 ## Playing Streams
 
-Best options for `.m3u8` HLS streams:
+> **VLC cannot play the exported `.m3u` playlist or most `.m3u8` HLS links directly.** Use one of the options below instead.
 
-| Player | How |
-|--------|-----|
-| **VLC** | `Media > Open Network Stream` → paste URL |
-| **IINA** (macOS) | Drag-drop URL directly |
-| **mpv** | `mpv https://stream.m3u8` in terminal |
-| **hls.js demo** | Paste at [hlsjs.video-dev.org/demo](https://hlsjs.video-dev.org/demo) |
+| Player | Platform | How |
+|--------|----------|-----|
+| **IINA** ⭐ | macOS | Drag-drop `.m3u8` URL into window, or `File > Open URL` |
+| **mpv** ⭐ | macOS/Linux/Windows | `mpv https://stream.m3u8` in terminal |
+| **hls.js demo** | Browser (any) | Paste URL at [hlsjs.video-dev.org/demo](https://hlsjs.video-dev.org/demo) — no install |
+| **Infuse** | iOS | `Add Source` → paste URL |
+| **VLC** | All | `Media > Open Network Stream` (`Ctrl+N`) → paste `.m3u8` URL directly — **not** the exported file |
 
 ## Stack
 
