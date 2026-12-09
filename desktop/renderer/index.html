@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sportsurge Browser</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; background: #111318; color: #e8ecf2; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; }
+    .toolbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #181b22; border-bottom: 1px solid #262b36; }
+    .toolbar input { flex: 1; background: #0f1116; color: #fff; border: 1px solid #2d3340; border-radius: 8px; padding: 7px 12px; font-size: 13px; }
+    button { background: #262b36; color: #e8ecf2; border: 0; border-radius: 7px; padding: 7px 12px; font-size: 12px; cursor: pointer; }
+    button:hover { background: #333a48; }
+    button.primary { background: #2563eb; }
+    button.danger { background: #b91c1c; }
+    .favbar { display: flex; gap: 6px; padding: 6px 12px; background: #14171d; border-bottom: 1px solid #222630; overflow-x: auto; }
+    .fav-pill { background: #202531; border-radius: 999px; padding: 4px 10px; font-size: 12px; white-space: nowrap; }
+    .main { flex: 1; display: flex; min-height: 0; position: relative; }
+    webview { flex: 1; width: 100%; height: 100%; background: #fff; }
+    .drawer { width: 380px; background: #161920; border-left: 1px solid #262b36; padding: 14px; overflow-y: auto; display: none; flex-direction: column; gap: 14px; }
+    .drawer.open { display: flex; }
+    .card { background: #1e222b; border: 1px solid #2a303d; border-radius: 8px; padding: 10px; font-size: 12px; }
+    .stream-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 8px; border-radius: 6px; background: #14171d; margin-top: 6px; cursor: pointer; }
+    .stream-item.active { border: 1px solid #3b82f6; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 1000; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #1b1f27; border: 1px solid #2e3442; border-radius: 12px; padding: 18px; width: 480px; max-width: 92vw; }
+    .modal pre { background: #0f1116; padding: 8px; border-radius: 6px; overflow-x: auto; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button id="btn-back">◀</button>
+    <button id="btn-fwd">▶</button>
+    <button id="btn-reload">↻</button>
+    <input id="url-input" type="text" value="https://v2.sportsurge.net/" placeholder="Enter URL or search" />
+    <button id="btn-star">☆</button>
+    <button id="btn-cast" class="primary">Cast (0)</button>
+    <button id="btn-rules">🛡 Rules</button>
+  </div>
+  <div id="favbar" class="favbar"></div>
+
+  <div class="main">
+    <webview id="webview" src="https://v2.sportsurge.net/" allowpopups></webview>
+    <div id="cast-drawer" class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Cast & Streams</strong>
+        <button id="btn-close-drawer">Close</button>
+      </div>
+      <div class="card">
+        <strong>Play on This Device</strong>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-popout" class="primary">Pop Out Webpage Video</button>
+        </div>
+      </div>
+      <div class="card">
+        <strong>Detected & Recent Streams</strong>
+        <div id="streams-list"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>Chromecast</strong>
+          <button id="btn-scan-cast">Rescan</button>
+        </div>
+        <div id="cast-devices" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>DLNA / UPnP</strong>
+          <button id="btn-scan-dlna">Rescan</button>
+        </div>
+        <div id="dlna-devices" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <strong>Share to Server / MCP</strong>
+        <input id="share-server" type="text" value="http://127.0.0.1:5050" style="width:100%;margin:8px 0;background:#0f1116;color:#fff;border:1px solid #2d3340;border-radius:6px;padding:6px;" />
+        <button id="btn-share" class="primary">Share Stream, Iframe & Keys</button>
+        <div id="share-status" style="margin-top:6px;color:#9aa4b2;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="popup-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin:0 0 8px;">Pop-up Attempt</h3>
+      <div id="popup-source" style="font-size:13px;color:#9aa4b2;margin-bottom:8px;"></div>
+      <pre id="popup-url"></pre>
+      <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-start;flex-wrap:wrap;">
+        <button id="pop-allow" class="primary">Allow</button>
+        <button id="pop-allow-always">Allow Always</button>
+        <button id="pop-deny">Deny</button>
+        <button id="pop-block" class="danger" style="margin-left:auto;">Block</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rules-modal" class="modal-backdrop">
+    <div class="modal" style="max-height:80vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;">Popup Domain Rules</h3>
+        <button id="btn-close-rules">Done</button>
+      </div>
+      <div id="rules-list"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

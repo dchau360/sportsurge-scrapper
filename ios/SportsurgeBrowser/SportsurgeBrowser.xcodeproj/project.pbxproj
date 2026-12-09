@@ -1,0 +1,559 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		02B5FDFE9819113E6BEB4DE6 /* BrowserTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7023871C20F72BA727658B2E /* BrowserTab.swift */; };
+		0AF51C067B6B2AC876045039 /* BrowserModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E891865B1B96A9C15292063C /* BrowserModels.swift */; };
+		0CEA83AAD78BF2A41F1B1621 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 468101C41BE4A8E6D04EACF2 /* ContentView.swift */; };
+		0FE9F3F5552845A0E6C5EC63 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 468101C41BE4A8E6D04EACF2 /* ContentView.swift */; };
+		19F9A65F9263F8156256EE87 /* MacChromecastClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C10CB7D32FD3C1984D45F11 /* MacChromecastClient.swift */; };
+		1A730D6EEBED29397520D235 /* MacWindowCastService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6002DBDDB37670DAF22905E6 /* MacWindowCastService.swift */; };
+		1AD15A65A52466F60733F100 /* BrowserWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 675162D5D6AB7C10692F881A /* BrowserWebView.swift */; };
+		22F9C420F43FEC20F43771A4 /* FloatingWebPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3A5EC8E612A7497EF4FF5EC /* FloatingWebPlayer.swift */; };
+		26403FC16BF16B44D6EE61EC /* MacWindowCastService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6002DBDDB37670DAF22905E6 /* MacWindowCastService.swift */; };
+		2FB29947ECE28E16A6DD3ED4 /* AirPlayPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E490D3B60CD701E17A5B89B /* AirPlayPlayerView.swift */; };
+		2FF674242083C2A43F6BE622 /* ChromecastController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 018295B0511BFE1B21526CBB /* ChromecastController.swift */; };
+		3A0ED27E49C1FEFA131D84D2 /* default_popup_policies.json in Resources */ = {isa = PBXBuildFile; fileRef = 93AE0EE335ABDE2282E21F6D /* default_popup_policies.json */; };
+		3BF236C81C28DC8668B98B3D /* GoogleCastDynamic in Frameworks */ = {isa = PBXBuildFile; productRef = 31B704448AE49030837E2E5D /* GoogleCastDynamic */; };
+		4594FE800187F7014669A8A3 /* BookmarkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45BDBA0930A2882085D64866 /* BookmarkManager.swift */; };
+		4798FFD7D78529FC88AB5D16 /* BrowserWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 675162D5D6AB7C10692F881A /* BrowserWebView.swift */; };
+		4F84C0818DD4F3964B2DA75F /* DLNAController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18379488A75BB875A5170DA3 /* DLNAController.swift */; };
+		55C20A1E23A4DA2D269AC7BB /* StreamHistoryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7099E229348F81109E033F17 /* StreamHistoryManager.swift */; };
+		5815A352B51552F12C647DD6 /* DLNAController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18379488A75BB875A5170DA3 /* DLNAController.swift */; };
+		63FA2F5549852D1B90CED6A6 /* PopupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C48D26B6E541F7B14EAB7B /* PopupManager.swift */; };
+		6927DC281F5A50F2BB55F026 /* PopupSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C254A0FAEBA9E618F9D31FE3 /* PopupSettingsView.swift */; };
+		6A7DC309C230F1908F5AD58A /* SportsurgeBrowserApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9811CC9811502F3FFE6CF4F5 /* SportsurgeBrowserApp.swift */; };
+		6B9944F0C786D8F6547C5A34 /* StreamShareService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 180EA778FF6B5CBDC045704E /* StreamShareService.swift */; };
+		6C787146C3BC969AE5426FF4 /* BrowserModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E891865B1B96A9C15292063C /* BrowserModels.swift */; };
+		72C8380AF475844071B264FD /* BrowserTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7023871C20F72BA727658B2E /* BrowserTab.swift */; };
+		7833C50739C663900EB8BF2C /* PopupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C48D26B6E541F7B14EAB7B /* PopupManager.swift */; };
+		7B657EC4D87D273EAAB768B8 /* StreamSniffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57C6559925EAEBE5485DB094 /* StreamSniffer.swift */; };
+		801AC4A5C75E0BEE1FB549D2 /* ChromecastController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 018295B0511BFE1B21526CBB /* ChromecastController.swift */; };
+		87CB01C8A96F501E93E45440 /* BookmarksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07EBE725F114618AD11876BF /* BookmarksView.swift */; };
+		8999F344F00B1B365C5BB4B7 /* BookmarkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45BDBA0930A2882085D64866 /* BookmarkManager.swift */; };
+		8D8B1CB237B6BC2F14B9D6C7 /* CastSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D50787BAA03A9A29A4A262 /* CastSheetView.swift */; };
+		967ABA123DD8B74886323AD9 /* StreamShareService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 180EA778FF6B5CBDC045704E /* StreamShareService.swift */; };
+		98B37AFB75731C5B0CDDE500 /* MacChromecastClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C10CB7D32FD3C1984D45F11 /* MacChromecastClient.swift */; };
+		AED6DF4D69FD824472AB64C9 /* PopupSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C254A0FAEBA9E618F9D31FE3 /* PopupSettingsView.swift */; };
+		C053FCF1D4F735D7A32A5AD9 /* StreamHistoryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7099E229348F81109E033F17 /* StreamHistoryManager.swift */; };
+		C630483EF556465653CB94C7 /* StreamSniffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57C6559925EAEBE5485DB094 /* StreamSniffer.swift */; };
+		CE0215A5E8520C3EC82BA0AB /* CastSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D50787BAA03A9A29A4A262 /* CastSheetView.swift */; };
+		D6E8ABCA04FFCEBD31ECABD5 /* default_popup_policies.json in Resources */ = {isa = PBXBuildFile; fileRef = 93AE0EE335ABDE2282E21F6D /* default_popup_policies.json */; };
+		DA1C01841C2934C8FAD5C425 /* BookmarksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07EBE725F114618AD11876BF /* BookmarksView.swift */; };
+		EF7EE429C8A9559355A2DC25 /* AirPlayPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E490D3B60CD701E17A5B89B /* AirPlayPlayerView.swift */; };
+		F0359E537D9B92D479D9E11D /* SportsurgeBrowserApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9811CC9811502F3FFE6CF4F5 /* SportsurgeBrowserApp.swift */; };
+		F5929617730C51B53D743D37 /* FloatingWebPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3A5EC8E612A7497EF4FF5EC /* FloatingWebPlayer.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		018295B0511BFE1B21526CBB /* ChromecastController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChromecastController.swift; sourceTree = "<group>"; };
+		07EBE725F114618AD11876BF /* BookmarksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarksView.swift; sourceTree = "<group>"; };
+		180EA778FF6B5CBDC045704E /* StreamShareService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamShareService.swift; sourceTree = "<group>"; };
+		18379488A75BB875A5170DA3 /* DLNAController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DLNAController.swift; sourceTree = "<group>"; };
+		297669AD896AA8744DC18F5B /* SportsurgeBrowser.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SportsurgeBrowser.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		45BDBA0930A2882085D64866 /* BookmarkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkManager.swift; sourceTree = "<group>"; };
+		468101C41BE4A8E6D04EACF2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		57C6559925EAEBE5485DB094 /* StreamSniffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamSniffer.swift; sourceTree = "<group>"; };
+		5E490D3B60CD701E17A5B89B /* AirPlayPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirPlayPlayerView.swift; sourceTree = "<group>"; };
+		6002DBDDB37670DAF22905E6 /* MacWindowCastService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWindowCastService.swift; sourceTree = "<group>"; };
+		675162D5D6AB7C10692F881A /* BrowserWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserWebView.swift; sourceTree = "<group>"; };
+		6C10CB7D32FD3C1984D45F11 /* MacChromecastClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacChromecastClient.swift; sourceTree = "<group>"; };
+		7023871C20F72BA727658B2E /* BrowserTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserTab.swift; sourceTree = "<group>"; };
+		7099E229348F81109E033F17 /* StreamHistoryManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamHistoryManager.swift; sourceTree = "<group>"; };
+		8A7FD4BC2E6352EFEAB713E2 /* SportsurgeBrowserMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SportsurgeBrowserMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		90D50787BAA03A9A29A4A262 /* CastSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CastSheetView.swift; sourceTree = "<group>"; };
+		93AE0EE335ABDE2282E21F6D /* default_popup_policies.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = default_popup_policies.json; sourceTree = "<group>"; };
+		951D0EA0FEFE23AE1A90E555 /* Info-macOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Info-macOS.plist"; sourceTree = "<group>"; };
+		9811CC9811502F3FFE6CF4F5 /* SportsurgeBrowserApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SportsurgeBrowserApp.swift; sourceTree = "<group>"; };
+		A3A5EC8E612A7497EF4FF5EC /* FloatingWebPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingWebPlayer.swift; sourceTree = "<group>"; };
+		A498B3C18A3423FCBB5A428C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C254A0FAEBA9E618F9D31FE3 /* PopupSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopupSettingsView.swift; sourceTree = "<group>"; };
+		D4C48D26B6E541F7B14EAB7B /* PopupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopupManager.swift; sourceTree = "<group>"; };
+		E891865B1B96A9C15292063C /* BrowserModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserModels.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2779219F33EC36B781F744C0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3BF236C81C28DC8668B98B3D /* GoogleCastDynamic in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3BF60FF57F68D0D01DDCB822 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				297669AD896AA8744DC18F5B /* SportsurgeBrowser.app */,
+				8A7FD4BC2E6352EFEAB713E2 /* SportsurgeBrowserMac.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		55AB7C351F8C60D144E78472 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				5E490D3B60CD701E17A5B89B /* AirPlayPlayerView.swift */,
+				07EBE725F114618AD11876BF /* BookmarksView.swift */,
+				675162D5D6AB7C10692F881A /* BrowserWebView.swift */,
+				90D50787BAA03A9A29A4A262 /* CastSheetView.swift */,
+				468101C41BE4A8E6D04EACF2 /* ContentView.swift */,
+				A3A5EC8E612A7497EF4FF5EC /* FloatingWebPlayer.swift */,
+				C254A0FAEBA9E618F9D31FE3 /* PopupSettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		76456D6AEB547C2F44C3981A /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				45BDBA0930A2882085D64866 /* BookmarkManager.swift */,
+				018295B0511BFE1B21526CBB /* ChromecastController.swift */,
+				18379488A75BB875A5170DA3 /* DLNAController.swift */,
+				6C10CB7D32FD3C1984D45F11 /* MacChromecastClient.swift */,
+				6002DBDDB37670DAF22905E6 /* MacWindowCastService.swift */,
+				D4C48D26B6E541F7B14EAB7B /* PopupManager.swift */,
+				7099E229348F81109E033F17 /* StreamHistoryManager.swift */,
+				180EA778FF6B5CBDC045704E /* StreamShareService.swift */,
+				57C6559925EAEBE5485DB094 /* StreamSniffer.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		AC866C0B94B945400696BE32 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				E891865B1B96A9C15292063C /* BrowserModels.swift */,
+				7023871C20F72BA727658B2E /* BrowserTab.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		B5506A037AD45CB4D1781C11 /* SportsurgeBrowser */ = {
+			isa = PBXGroup;
+			children = (
+				93AE0EE335ABDE2282E21F6D /* default_popup_policies.json */,
+				951D0EA0FEFE23AE1A90E555 /* Info-macOS.plist */,
+				A498B3C18A3423FCBB5A428C /* Info.plist */,
+				9811CC9811502F3FFE6CF4F5 /* SportsurgeBrowserApp.swift */,
+				AC866C0B94B945400696BE32 /* Models */,
+				76456D6AEB547C2F44C3981A /* Services */,
+				55AB7C351F8C60D144E78472 /* Views */,
+			);
+			path = SportsurgeBrowser;
+			sourceTree = "<group>";
+		};
+		F9870E249FDB5E3C11E667BD = {
+			isa = PBXGroup;
+			children = (
+				B5506A037AD45CB4D1781C11 /* SportsurgeBrowser */,
+				3BF60FF57F68D0D01DDCB822 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7428F24BB051F4814FB5FB36 /* SportsurgeBrowserMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1C5656432292B4405CBB6D2E /* Build configuration list for PBXNativeTarget "SportsurgeBrowserMac" */;
+			buildPhases = (
+				F94299721501BC35A984F49A /* Sources */,
+				3F18DFC331806D92B789E60C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SportsurgeBrowserMac;
+			packageProductDependencies = (
+			);
+			productName = SportsurgeBrowserMac;
+			productReference = 8A7FD4BC2E6352EFEAB713E2 /* SportsurgeBrowserMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+		985BC167FD998EE8D41FCF1E /* SportsurgeBrowser */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 82CDC8BCC89AA83D27C343E9 /* Build configuration list for PBXNativeTarget "SportsurgeBrowser" */;
+			buildPhases = (
+				ED4C326C38029E9DA003FA04 /* Sources */,
+				DC9B205C12F0951FCFA5607C /* Resources */,
+				2779219F33EC36B781F744C0 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SportsurgeBrowser;
+			packageProductDependencies = (
+				31B704448AE49030837E2E5D /* GoogleCastDynamic */,
+			);
+			productName = SportsurgeBrowser;
+			productReference = 297669AD896AA8744DC18F5B /* SportsurgeBrowser.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F32CDF060D3DE8E572A56461 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					7428F24BB051F4814FB5FB36 = {
+						DevelopmentTeam = R26FYXZ9HP;
+					};
+					985BC167FD998EE8D41FCF1E = {
+						DevelopmentTeam = R26FYXZ9HP;
+					};
+				};
+			};
+			buildConfigurationList = BB06139AFC89BD6C52729ADA /* Build configuration list for PBXProject "SportsurgeBrowser" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F9870E249FDB5E3C11E667BD;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F9173B6A0A8137E277167143 /* XCRemoteSwiftPackageReference "google-cast-ios-sdk" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 3BF60FF57F68D0D01DDCB822 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				985BC167FD998EE8D41FCF1E /* SportsurgeBrowser */,
+				7428F24BB051F4814FB5FB36 /* SportsurgeBrowserMac */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3F18DFC331806D92B789E60C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3A0ED27E49C1FEFA131D84D2 /* default_popup_policies.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DC9B205C12F0951FCFA5607C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D6E8ABCA04FFCEBD31ECABD5 /* default_popup_policies.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		ED4C326C38029E9DA003FA04 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2FB29947ECE28E16A6DD3ED4 /* AirPlayPlayerView.swift in Sources */,
+				4594FE800187F7014669A8A3 /* BookmarkManager.swift in Sources */,
+				DA1C01841C2934C8FAD5C425 /* BookmarksView.swift in Sources */,
+				0AF51C067B6B2AC876045039 /* BrowserModels.swift in Sources */,
+				02B5FDFE9819113E6BEB4DE6 /* BrowserTab.swift in Sources */,
+				1AD15A65A52466F60733F100 /* BrowserWebView.swift in Sources */,
+				CE0215A5E8520C3EC82BA0AB /* CastSheetView.swift in Sources */,
+				801AC4A5C75E0BEE1FB549D2 /* ChromecastController.swift in Sources */,
+				0CEA83AAD78BF2A41F1B1621 /* ContentView.swift in Sources */,
+				5815A352B51552F12C647DD6 /* DLNAController.swift in Sources */,
+				22F9C420F43FEC20F43771A4 /* FloatingWebPlayer.swift in Sources */,
+				19F9A65F9263F8156256EE87 /* MacChromecastClient.swift in Sources */,
+				1A730D6EEBED29397520D235 /* MacWindowCastService.swift in Sources */,
+				7833C50739C663900EB8BF2C /* PopupManager.swift in Sources */,
+				AED6DF4D69FD824472AB64C9 /* PopupSettingsView.swift in Sources */,
+				6A7DC309C230F1908F5AD58A /* SportsurgeBrowserApp.swift in Sources */,
+				C053FCF1D4F735D7A32A5AD9 /* StreamHistoryManager.swift in Sources */,
+				967ABA123DD8B74886323AD9 /* StreamShareService.swift in Sources */,
+				C630483EF556465653CB94C7 /* StreamSniffer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F94299721501BC35A984F49A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EF7EE429C8A9559355A2DC25 /* AirPlayPlayerView.swift in Sources */,
+				8999F344F00B1B365C5BB4B7 /* BookmarkManager.swift in Sources */,
+				87CB01C8A96F501E93E45440 /* BookmarksView.swift in Sources */,
+				6C787146C3BC969AE5426FF4 /* BrowserModels.swift in Sources */,
+				72C8380AF475844071B264FD /* BrowserTab.swift in Sources */,
+				4798FFD7D78529FC88AB5D16 /* BrowserWebView.swift in Sources */,
+				8D8B1CB237B6BC2F14B9D6C7 /* CastSheetView.swift in Sources */,
+				2FF674242083C2A43F6BE622 /* ChromecastController.swift in Sources */,
+				0FE9F3F5552845A0E6C5EC63 /* ContentView.swift in Sources */,
+				4F84C0818DD4F3964B2DA75F /* DLNAController.swift in Sources */,
+				F5929617730C51B53D743D37 /* FloatingWebPlayer.swift in Sources */,
+				98B37AFB75731C5B0CDDE500 /* MacChromecastClient.swift in Sources */,
+				26403FC16BF16B44D6EE61EC /* MacWindowCastService.swift in Sources */,
+				63FA2F5549852D1B90CED6A6 /* PopupManager.swift in Sources */,
+				6927DC281F5A50F2BB55F026 /* PopupSettingsView.swift in Sources */,
+				F0359E537D9B92D479D9E11D /* SportsurgeBrowserApp.swift in Sources */,
+				55C20A1E23A4DA2D269AC7BB /* StreamHistoryManager.swift in Sources */,
+				6B9944F0C786D8F6547C5A34 /* StreamShareService.swift in Sources */,
+				7B657EC4D87D273EAAB768B8 /* StreamSniffer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0ABB858C54283942582425F8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = R26FYXZ9HP;
+				INFOPLIST_FILE = "SportsurgeBrowser/Info-macOS.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sportsurge.browser.mac;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		81059B3953B9D045B558F802 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = R26FYXZ9HP;
+				INFOPLIST_FILE = SportsurgeBrowser/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sportsurge.browser;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AD49EAFAA6F8949D6BE8209E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = R26FYXZ9HP;
+				INFOPLIST_FILE = "SportsurgeBrowser/Info-macOS.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sportsurge.browser.mac;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		AFE1373C3B88A099481B0149 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = R26FYXZ9HP;
+				INFOPLIST_FILE = SportsurgeBrowser/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sportsurge.browser;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B5EFF8B6942530B75CE2AA3F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		C99231DC8E466347C6C8DCFA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1C5656432292B4405CBB6D2E /* Build configuration list for PBXNativeTarget "SportsurgeBrowserMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0ABB858C54283942582425F8 /* Debug */,
+				AD49EAFAA6F8949D6BE8209E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		82CDC8BCC89AA83D27C343E9 /* Build configuration list for PBXNativeTarget "SportsurgeBrowser" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				81059B3953B9D045B558F802 /* Debug */,
+				AFE1373C3B88A099481B0149 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BB06139AFC89BD6C52729ADA /* Build configuration list for PBXProject "SportsurgeBrowser" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B5EFF8B6942530B75CE2AA3F /* Debug */,
+				C99231DC8E466347C6C8DCFA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F9173B6A0A8137E277167143 /* XCRemoteSwiftPackageReference "google-cast-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googlecast/google-cast-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.8.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		31B704448AE49030837E2E5D /* GoogleCastDynamic */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F9173B6A0A8137E277167143 /* XCRemoteSwiftPackageReference "google-cast-ios-sdk" */;
+			productName = GoogleCastDynamic;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F32CDF060D3DE8E572A56461 /* Project object */;
+}

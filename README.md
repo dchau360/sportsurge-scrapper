@@ -1,80 +1,133 @@
-# Sportsurge Scraper
+# Sportsurge Browser & Stream Scraper
 
-A web app that scrapes live sports streaming links from [Sportsurge](https://v2.sportsurge.net/), tests them for availability, and exports working streams to VLC or clipboard.
+A multi-platform streaming browser, pop-up blocker, and stream-casting suite built around [Sportsurge](https://v2.sportsurge.net/), supporting **iPhone/iPad**, **macOS**, **Android Mobile & Android TV**, **Windows**, **Linux**, and a **LAN Share Server / Web Player / MCP endpoint**.
 
-## Features
+---
 
-- Browse all sport categories (NFL, MLB, NBA, NHL, MMA, etc.)
-- Auto-scrapes top 5 stream sites per game
-- Network-intercepts actual `.m3u8` / HLS stream URLs
-- Real-time link validation (green/red status dot per link)
-- Copy all working links to clipboard (grouped by site)
-- Export VLC playlist (`.m3u`) of all found streams
-- Bypasses Cloudflare via [camoufox](https://github.com/daijro/camoufox) stealth browser
+## Repository Structure
 
-## Requirements
+| Path | Platform | Stack |
+|------|----------|-------|
+| `ios/SportsurgeBrowser/` | iPhone, iPad, macOS | SwiftUI, `WKWebView`, `AVKit`, `GoogleCast` (iOS), `Network.framework` Cast v2 + `ScreenCaptureKit` (macOS) |
+| `android/` | Android Mobile & Android TV | Kotlin, `WebView`, Leanback, Media3 `ExoPlayer` (PiP), Google Cast SDK, SSDP/DLNA |
+| `desktop/` | Windows & Linux (and macOS) | Electron, pure-Node mDNS/Cast v2 & DLNA, Chromium `<webview>` |
+| `share_server.py` | LAN Server / Web Player / MCP | Python, Flask, `ffmpeg` ClearKey HLS decryptor |
+| `app.py` / `scraper.py` | Desktop Web Scraper | Python, `camoufox`, Flask |
+| `shared/default_popup_policies.json` | All platforms | Bundled default pop-up `Block` / `Allow` domain rules (42 rules) |
 
-- Python 3.8+
-- macOS, Linux, or Windows
+---
 
-## Setup
+## Features Across Platforms
+
+- **Interactive Pop-up Blocker (Destination-Domain Based)**
+  - Prompts **Allow**, **Allow Always**, **Deny** (10s cooldown), or **Block `<popup-domain>`**—blocking the pop-up's destination domain without blocking the streaming site you're browsing.
+  - Drops `about:blank` / `javascript:` pop-up retry loops automatically.
+  - Ships with 42 pre-configured rules in `default_popup_policies.json` plus a rule manager UI.
+- **Stream & ClearKey Sniffer**
+  - Captures `.m3u8` (HLS), `.mpd` (DASH), `<video>` sources, `fetch`/`XHR` (`text` & `arraybuffer`) manifests, `iframe` URLs, `Referer`/`Origin`, cookies, and `org.w3.clearkey` `kid:key` pairs.
+  - Keeps **Detected Streams** and **Recently Used Streams** newest-first, deduplicated, with timestamps and one-tap removal.
+- **On-Device Playback & Pop-Out**
+  - **Picture-in-Picture (PiP)** on iOS, macOS, and Android (`ExoPlayer` / `AVPlayerViewController`).
+  - **Floating Pop-Out Mini-Player** on macOS and Desktop Electron (preserves match-page `Referer`/`baseURL` for `ClearKeyEmbed` streams).
+- **Casting Support**
+  - **AirPlay**: Native `AVPlayer` + `AVRoutePickerView` (iOS & macOS).
+  - **Chromecast**: Google Cast SDK (iOS & Android), pure-Swift `Network.framework` Cast v2 TLS client (macOS), pure-Node mDNS + Cast v2 TLS client (Windows & Linux), plus built-in **Cast Window** (`ScreenCaptureKit` + `h264_videotoolbox` via `ffmpeg`) on macOS.
+  - **DLNA / UPnP**: SSDP discovery (`239.255.255.250:1900`) + `AVTransport` SOAP playback on all platforms.
+  - **Miracast**: Not supported on iOS/macOS (Apple restricts Wi-Fi Direct APIs); use AirPlay, Chromecast, or DLNA instead.
+- **Bookmarks & Favorites**
+  - Star button in the address bar, horizontal Favorites bar, and full Bookmarks manager (pre-seeded with Sportsurge).
+
+---
+
+## 1. iOS & macOS (`ios/SportsurgeBrowser/`)
+
+**Requirements:** macOS with Xcode (and `xcodegen` if regenerating `SportsurgeBrowser.xcodeproj`).
+
+1. Open [SportsurgeBrowser.xcodeproj](file:///Users/dchau/gr/sportsurge-scrapper/ios/SportsurgeBrowser/SportsurgeBrowser.xcodeproj) in Xcode.
+2. Select either scheme:
+   - **`SportsurgeBrowser`** — iPhone / iPad (supports AirPlay, Chromecast via `google-cast-ios-sdk`, DLNA, PiP, Share).
+   - **`SportsurgeBrowserMac`** — Native macOS app (supports AirPlay, Chromecast Cast v2, DLNA, Floating Pop-Out + Window Cast via `ScreenCaptureKit`, PiP, Share).
+3. In **Signing & Capabilities**, select your Apple ID **Team** (and adjust Bundle Identifier if needed), then press **Run (`⌘R`)**.
+
+To regenerate the Xcode project from [project.yml](file:///Users/dchau/gr/sportsurge-scrapper/ios/SportsurgeBrowser/project.yml):
+```bash
+cd ios/SportsurgeBrowser
+xcodegen generate
+```
+
+---
+
+## 2. Android Mobile & Android TV (`android/`)
+
+Universal APK supporting both touchscreens and Android TV D-pad navigation (`LEANBACK_LAUNCHER`).
+
+**Build Debug APK:**
+```bash
+cd android
+./gradlew assembleDebug
+```
+Output APK: `android/app/build/outputs/apk/debug/app-debug.apk`
+
+**Install via ADB (Phone or Android TV):**
+```bash
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+---
+
+## 3. Windows & Linux Desktop (`desktop/`)
+
+Electron browser app with Chromium `<webview>`, pop-up modal, ClearKey/HLS sniffer, always-on-top Pop-Out window, pure-Node Chromecast & DLNA, and Share to Server.
+
+**Run locally:**
+```bash
+cd desktop
+npm install
+npm start
+```
+
+**Package installers:**
+```bash
+cd desktop
+npm run build:win    # Windows .exe (NSIS + portable)
+npm run build:linux  # Linux AppImage + .deb
+npm run build:all    # Both Windows and Linux
+```
+
+---
+
+## 4. LAN Share Server, Web Player & MCP (`share_server.py`)
+
+Shares working streams (with `iframe_url`, `Referer`, `Origin`, `User-Agent`, cookies, and `clear_keys`) from any device to any browser, `mpv`, or AI MCP client on your Wi-Fi.
+
+**Start the server:**
+```bash
+pip3 install flask
+python3 share_server.py
+```
+
+**Endpoints:**
+- **Web Player (`http://<your-mac-ip>:5050/player`)**:
+  - **HLS Player (Proxied)** (`/proxy/<stream_id>`): Forwards `Referer`, `Origin`, `User-Agent`, and cookies server-side to bypass browser CORS/header checks.
+  - **HLS Decrypted (ClearKey)** (`/clearkey/<stream_id>/index.m3u8`): Uses `ffmpeg` (`-decryption_key` / `-decryption_keys`) to decrypt ClearKey HLS streams on the fly.
+  - **Direct HLS** / **Iframe Embed** / **Open Iframe in Tab** / **Prune Dead** / copyable `mpv` command.
+- **REST API**: `GET /api/streams`, `POST /api/streams`, `DELETE /api/streams/<id>`, `POST /api/streams/check`
+- **MCP Streamable HTTP (`http://<your-mac-ip>:5050/mcp`)**: Exposes `list_streams` and `remove_stream` tools over JSON-RPC 2.0.
+
+---
+
+## 5. Python Camoufox Scraper (`app.py`)
+
+Original stealth-browser scraper for `v2.sportsurge.net` that bypasses Cloudflare via [camoufox](https://github.com/daijro/camoufox), intercepts `.m3u8` URLs, validates links, and automatically forwards working streams to `share_server.py` (`http://127.0.0.1:5050/api/streams`) when running.
 
 ```bash
-# Clone
-git clone https://github.com/dchau360/sportsurge-scrapper.git
-cd sportsurge-scrapper
-
-# Install dependencies + download camoufox browser (~300 MB, one-time)
-python setup.py
+python3 setup.py   # one-time dependency & camoufox setup
+./run.sh           # macOS / Linux (or run.bat on Windows)
 ```
-
-## Usage
-
-**macOS / Linux**
-```bash
-./run.sh
-```
-
-**Windows**
-```
-run.bat
-```
-
-Or directly:
-```bash
-python app.py
-```
-
 Opens at `http://localhost:5000`.
 
-> **Note:** Camoufox will open a visible browser window to bypass Cloudflare. If you see a verification checkbox, click it. This only happens on first launch.
-
-## Workflow
-
-1. Select a sport from the left sidebar
-2. Click a game — app auto-scrapes first 5 stream sites
-3. Wait for status dots to resolve (green = working, red = dead)
-4. **Copy All Working Links** — copies streams to clipboard grouped by site
-5. **Export VLC Playlist** — downloads `.m3u` with all found stream URLs
-
-## Playing Streams
-
-> **VLC cannot play the exported `.m3u` playlist or most `.m3u8` HLS links directly.** Use one of the options below instead.
-
-| Player | Platform | How |
-|--------|----------|-----|
-| **IINA** ⭐ | macOS | Drag-drop `.m3u8` URL into window, or `File > Open URL` |
-| **mpv** ⭐ | macOS/Linux/Windows | `mpv https://stream.m3u8` in terminal |
-| **hls.js demo** | Browser (any) | Paste URL at [hlsjs.video-dev.org/demo](https://hlsjs.video-dev.org/demo) — no install |
-| **Infuse** | iOS | `Add Source` → paste URL |
-| **VLC** | All | `Media > Open Network Stream` (`Ctrl+N`) → paste `.m3u8` URL directly — **not** the exported file |
-
-## Stack
-
-- [camoufox](https://github.com/daijro/camoufox) — stealth Firefox for Cloudflare bypass
-- [Flask](https://flask.palletsprojects.com/) — local web server
-- `requests` — link validation
+---
 
 ## Disclaimer
 
-This tool scrapes publicly accessible pages for personal use. Respect the terms of service of any streaming site you access.
+This project is for personal use. Respect the terms of service of any site or stream you access.

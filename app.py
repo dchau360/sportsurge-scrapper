@@ -306,6 +306,26 @@ STREAM_CONTENT_TYPES = re.compile(
     re.IGNORECASE,
 )
 
+def _push_to_share_server(url, hdrs):
+    def _send():
+        try:
+            req_lib.post(
+                "http://127.0.0.1:5050/api/streams",
+                json={
+                    "title": "Sportsurge Scraper Stream",
+                    "stream_url": url,
+                    "referer": hdrs.get("Referer", ""),
+                    "origin": hdrs.get("Origin", ""),
+                    "user_agent": hdrs.get("User-Agent", ""),
+                },
+                timeout=2,
+            )
+        except Exception:
+            pass
+
+    threading.Thread(target=_send, daemon=True).start()
+
+
 @app.route("/api/test-link")
 def api_test_link():
     url = request.args.get("url")
@@ -325,10 +345,12 @@ def api_test_link():
 
         # Direct HLS playlist
         if b"#EXTM3U" in content or b"#EXT-X-" in content:
+            _push_to_share_server(url, hdrs)
             return jsonify({"ok": True, "status": status, "reason": "valid m3u8"})
 
         # Video/stream content-type
         if STREAM_CONTENT_TYPES.search(ct):
+            _push_to_share_server(url, hdrs)
             return jsonify({"ok": True, "status": status, "reason": f"stream content-type: {ct}"})
 
         # JSON response (API endpoint that wraps a stream) — not directly playable

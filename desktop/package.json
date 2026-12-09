@@ -1,0 +1,36 @@
+{
+  "name": "sportsurge-browser-desktop",
+  "version": "1.0.0",
+  "description": "Sportsurge Browser for Windows and Linux with Pop-up Blocker, Stream Sniffer, Chromecast, DLNA, and ClearKey support",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux",
+    "build:all": "electron-builder --win --linux"
+  },
+  "build": {
+    "appId": "com.sportsurge.browser.desktop",
+    "productName": "Sportsurge Browser",
+    "files": [
+      "main.js",
+      "preload.js",
+      "sniffer_preload.js",
+      "cast.js",
+      "dlna.js",
+      "default_popup_policies.json",
+      "renderer/**/*"
+    ],
+    "win": {
+      "target": ["nsis", "portable"]
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Network"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}

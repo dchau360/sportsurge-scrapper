@@ -5,3 +5,18 @@ __pycache__/
 results.json
 *.log
 .DS_Store
+
+# Share server runtime state
+shared_streams.json
+
+# Android build artifacts & local SDK path
+android/.gradle/
+android/app/build/
+android/local.properties
+
+# Desktop Electron dependencies & build output
+desktop/node_modules/
+desktop/dist/
+
+# Xcode user state
+ios/**/xcuserdata/
