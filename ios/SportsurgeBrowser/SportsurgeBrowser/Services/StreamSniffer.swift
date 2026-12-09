@@ -135,6 +135,16 @@ enum StreamSniffer {
                     });
                 }
             } catch (e) {}
+            try {
+                const re = /https?:\\/\\/[^\\s"'<>\\\\]+\\.(?:m3u8|mpd)(?:\\?[^\\s"'<>\\\\]*)?/gi;
+                Array.from(document.scripts || []).forEach(s => {
+                    const txt = s.textContent || '';
+                    let m;
+                    while ((m = re.exec(txt)) !== null) {
+                        reportStream(m[0]);
+                    }
+                });
+            } catch (e) {}
         }
 
         function enterPiP(video) {

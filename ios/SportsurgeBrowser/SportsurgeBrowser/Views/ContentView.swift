@@ -190,6 +190,16 @@ struct ContentView: View {
                     #endif
                     .submitLabel(.go)
                     .focused($isAddressFocused)
+                    .onChange(of: isAddressFocused) { _, focused in
+                        guard focused else { return }
+                        DispatchQueue.main.async {
+                            #if os(iOS)
+                            UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
+                            #else
+                            NSApp.sendAction(#selector(NSText.selectAll(_:)), to: nil, from: nil)
+                            #endif
+                        }
+                    }
                     .onSubmit {
                         activeTab.load(input: addressInput)
                         isAddressFocused = false

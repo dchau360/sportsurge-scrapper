@@ -177,11 +177,11 @@ final class PopupManager: ObservableObject {
         // Blocks common ad/popunder networks matching patterns from Sportsurge scraper
         let rules: [[String: Any]] = [
             [
-                "trigger": ["url-filter": ".*(doubleclick\\.net|googlesyndication\\.com|adservice\\.google|popcash|popunder|adexchange|adbid|dobvvamtbskgg|kighxljnaonwr|aclib|gostreameast\\.link).*"],
+                "trigger": ["url-filter": ".*(doubleclick\\.net|googlesyndication\\.com|adservice\\.google|popcash|popunder|adexchange|adbid|dobvvamtbskgg|kighxljnaonwr|aclib|gostreameast\\.link|millothetion\\.com).*"],
                 "action": ["type": "block"]
             ],
             [
-                "trigger": ["url-filter": ".*(ad/visit|visit\\.php|zoneid=|zoneId=).*"],
+                "trigger": ["url-filter": ".*(ad/visit|visit\\.php|click\\.php|zoneid=|zoneId=|ZONE_ID=|COST_CPC=|CAMPAIGN_ID=).*"],
                 "action": ["type": "block"]
             ]
         ]

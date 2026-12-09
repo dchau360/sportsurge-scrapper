@@ -180,12 +180,49 @@ struct BrowserWebView: PlatformViewRepresentable {
                     }
                 }
 
+                // Cancel known ad/click-redirect URLs immediately
+                let absLower = url.absoluteString.lowercased()
+                let isAdRedirect = absLower.contains("click.php")
+                    || absLower.contains("visit.php")
+                    || absLower.contains("ad/visit")
+                    || absLower.contains("zone_id=")
+                    || absLower.contains("zoneid=")
+                    || absLower.contains("cost_cpc=")
+                    || absLower.contains("campaign_id=")
+                if isAdRedirect {
+                    Task { @MainActor in popupManager.blockedCount += 1 }
+                    decisionHandler(.cancel)
+                    return
+                }
+
                 // If a link/redirect tries to navigate to a domain explicitly blocked by user
                 if navigationAction.navigationType == .linkActivated || navigationAction.navigationType == .other,
                    let host = url.host,
                    popupManager.policy(for: host) == .block,
                    host != webView.url?.host {
                     Task { @MainActor in popupManager.blockedCount += 1 }
+                    decisionHandler(.cancel)
+                    return
+                }
+
+                // Intercept unexpected cross-domain JS redirects on the main frame (prevents ad hijacks to white pages)
+                if navigationAction.targetFrame?.isMainFrame == true,
+                   navigationAction.navigationType == .other,
+                   let currentHost = webView.url?.host,
+                   let targetHost = url.host,
+                   !currentHost.isEmpty,
+                   targetHost != currentHost,
+                   !targetHost.contains("cloudflare") {
+                    Task { @MainActor in
+                        let allowed = popupManager.handlePopupAttempt(
+                            targetURL: url,
+                            sourceHost: currentHost,
+                            tabID: tab.id
+                        )
+                        if allowed {
+                            onOpenNewTab(url)
+                        }
+                    }
                     decisionHandler(.cancel)
                     return
                 }
