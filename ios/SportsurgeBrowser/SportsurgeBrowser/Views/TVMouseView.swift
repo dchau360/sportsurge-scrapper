@@ -164,6 +164,9 @@ final class TVMouseClient: ObservableObject {
         c.send(content: Data((line + "\n").utf8), completion: .contentProcessed { _ in })
     }
 
+    /// Show "connecting" while the TV checks the PIN, instead of re-showing the PIN prompt.
+    func awaitPinReply() { status = .connecting(label) }
+
     func submitPin(_ pin: String) { send("PIN \(pin.trimmingCharacters(in: .whitespaces))") }
     func move(_ dx: CGFloat, _ dy: CGFloat) { send(String(format: "M %.1f %.1f", dx, dy)) }
     func scroll(_ dx: CGFloat, _ dy: CGFloat) { send(String(format: "S %.1f %.1f", dx, dy)) }
@@ -302,6 +305,56 @@ struct TouchpadRepresentable: UIViewRepresentable {
     func updateUIView(_ uiView: TouchpadSurface, context: Context) { uiView.client = client }
 }
 
+// MARK: - Hold-to-scroll button
+
+/// Scrolls the TV while pressed (a quick tap scrolls a little), stops on release.
+struct HoldToScrollButton: View {
+    let title: String
+    let systemImage: String
+    let client: TVMouseClient
+    let up: Bool
+
+    @State private var timer: Timer?
+    @State private var pressed = false
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: systemImage).font(.title2)
+            Text(title).font(.caption).multilineTextAlignment(.center)
+        }
+        .foregroundStyle(Color.accentColor)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color.accentColor.opacity(pressed ? 0.3 : 0.12))
+        )
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in start() }
+                .onEnded { _ in stop() }
+        )
+        .onDisappear { stop() }
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func start() {
+        guard timer == nil else { return }
+        pressed = true
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        // Scrolling up = finger drags down (+y) on the TV; scrolling down = finger drags up (-y).
+        let dy: CGFloat = up ? 28 : -28
+        client.scroll(0, dy)
+        timer = Timer.scheduledTimer(withTimeInterval: 0.03, repeats: true) { _ in client.scroll(0, dy) }
+    }
+
+    private func stop() {
+        timer?.invalidate()
+        timer = nil
+        pressed = false
+    }
+}
+
 // MARK: - Screen
 
 struct TVMouseView: View {
@@ -351,7 +404,9 @@ struct TVMouseView: View {
         }
         .alert("Pair with TV", isPresented: Binding(
             get: { if case .needPin = client.status { return true }; return false },
-            set: { if !$0, case .needPin = client.status { client.disconnect() } }
+            // Closing the alert (e.g. after tapping Pair) just waits for the TV's answer;
+            // only the Cancel button disconnects.
+            set: { if !$0, case .needPin = client.status { client.awaitPinReply() } }
         )) {
             TextField("4-digit PIN", text: $pin).keyboardType(.numberPad)
             Button("Pair") { client.submitPin(pin); pin = "" }
@@ -414,16 +469,25 @@ struct TVMouseView: View {
                 Spacer()
             }
 
-            ZStack {
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(Color(.secondarySystemBackground))
-                Text("Drag to move\nTap to click · Long-press to long-click\nTwo-finger drag to scroll · Two-finger tap = Back")
-                    .multilineTextAlignment(.center)
-                    .font(.footnote)
-                    .foregroundStyle(.tertiary)
-                    .allowsHitTesting(false)
-                TouchpadRepresentable(client: client)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
+            HStack(spacing: 8) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(Color(.secondarySystemBackground))
+                    Text("Drag to move\nTap to click · Long-press to long-click\nTwo-finger drag to scroll · Two-finger tap = Back")
+                        .multilineTextAlignment(.center)
+                        .font(.footnote)
+                        .foregroundStyle(.tertiary)
+                        .allowsHitTesting(false)
+                    TouchpadRepresentable(client: client)
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                }
+
+                // Scroll Up / Scroll Down down the right side of the touchpad: hold to keep scrolling.
+                VStack(spacing: 8) {
+                    HoldToScrollButton(title: "Scroll Up", systemImage: "chevron.up", client: client, up: true)
+                    HoldToScrollButton(title: "Scroll Down", systemImage: "chevron.down", client: client, up: false)
+                }
+                .frame(width: 72)
             }
 
             TextField("⌨  Type here to send text to the TV", text: $typed)

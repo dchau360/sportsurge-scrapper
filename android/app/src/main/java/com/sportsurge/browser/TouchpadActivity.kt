@@ -280,12 +280,9 @@ class TouchpadActivity : AppCompatActivity() {
 
         val pad = TouchpadView(this).apply {
             background = rounded(Color.parseColor("#181C24"), stroke = Color.parseColor("#2A3040"))
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply {
-                setMargins(m, 0, m, m)
-            }
         }
         val padFrame = FrameLayout(this).apply {
-            layoutParams = pad.layoutParams
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
             addView(pad, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             addView(label(
                 "Drag to move\nTap to click · Long-press to long-click\nTwo-finger drag to scroll · Two-finger tap = Back",
@@ -296,8 +293,28 @@ class TouchpadActivity : AppCompatActivity() {
                 isFocusable = false
             }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         }
-        pad.layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        col.addView(padFrame)
+
+        // Scroll Up / Scroll Down down the right side of the touchpad: hold to keep scrolling.
+        val side = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(dp(72f).toInt(), ViewGroup.LayoutParams.MATCH_PARENT).apply {
+                marginStart = dp(8f).toInt()
+            }
+        }
+        side.addView(scrollButton("▲\nScroll\nUp", up = true).apply {
+            (layoutParams as LinearLayout.LayoutParams).bottomMargin = dp(8f).toInt()
+        })
+        side.addView(scrollButton("Scroll\nDown\n▼", up = false))
+
+        val padRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply {
+                setMargins(m, 0, m, m)
+            }
+            addView(padFrame)
+            addView(side)
+        }
+        col.addView(padRow)
 
         col.addView(keyboardField().apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -357,6 +374,35 @@ class TouchpadActivity : AppCompatActivity() {
                 true
             }
         }
+    }
+
+    /** Scrolls while held (TV pixels per tick, same direction a finger would drag), stops on release. */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun scrollButton(text: String, up: Boolean): Button {
+        val btn = button(text, panel) {}
+        btn.textSize = 15f
+        btn.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+        // Scrolling up = finger drags down (+y); scrolling down = finger drags up (-y).
+        val dy = if (up) SCROLL_STEP_PX else -SCROLL_STEP_PX
+        val tick = object : Runnable {
+            override fun run() {
+                client.scroll(0f, dy)
+                btn.postDelayed(this, SCROLL_TICK_MS)
+            }
+        }
+        btn.setOnTouchListener { v, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { v.isPressed = true; haptic(); tick.run() }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { v.isPressed = false; v.removeCallbacks(tick) }
+            }
+            true
+        }
+        return btn
+    }
+
+    private companion object {
+        const val SCROLL_STEP_PX = 28f
+        const val SCROLL_TICK_MS = 30L
     }
 
     private fun haptic() = window.decorView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
