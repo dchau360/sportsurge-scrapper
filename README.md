@@ -13,6 +13,7 @@ A multi-platform streaming browser, pop-up blocker, and stream-casting suite bui
 | `desktop/` | Windows & Linux (and macOS) | Electron, pure-Node mDNS/Cast v2 & DLNA, Chromium `<webview>` |
 | `share_server.py` | LAN Server / Web Player / MCP | Python, Flask, `ffmpeg` ClearKey HLS decryptor |
 | `app.py` / `scraper.py` | Desktop Web Scraper | Python, `camoufox`, Flask |
+| `chrome-extension/` | Desktop Chrome (and Edge, Brave) | Manifest V3 extension: the apps' pop-up prompt and default rules |
 | `shared/default_popup_policies.json` | All platforms | Bundled default pop-up `Block` / `Allow` domain rules (42 rules) |
 
 ---
@@ -134,6 +135,26 @@ python3 setup.py   # one-time dependency & camoufox setup
 ./run.sh           # macOS / Linux (or run.bat on Windows)
 ```
 Opens at `http://localhost:5000`.
+
+---
+
+## 6. Chrome Pop-up Guard Extension (`chrome-extension/`)
+
+A Manifest V3 extension that brings the apps' pop-up prompt to desktop Chrome. When a page tries to open a pop-up (`window.open`, a `target=_blank` link, a targeted form, a synthetic click on a hidden link), it asks **Allow** (open this one), **Allow always** (remember Allow for the pop-up's host), **Deny** (block this one, with a 10 s cooldown for that host) or **Block** (remember Block for that host). Remembered hosts open or drop silently. `about:blank` / `javascript:` pop-ups are dropped. It ships the same 42 default rules (`default_popup_policies.json`). Rules are kept in `chrome.storage.sync`, so they survive restarts and follow your Chrome profile. As a backstop, new tabs that bypass the page hook (pop-unders) are closed and prompted for, unless you opened them yourself (Ctrl/Cmd/middle click, or the link's context menu). The toolbar button lists remembered rules with remove buttons, lets you add a rule, and has a **Pause pop-up blocking on this site** switch.
+
+**Install unpacked:**
+1. Open `chrome://extensions` and turn on **Developer mode** (top right).
+2. Click **Load unpacked** and pick the `chrome-extension/` folder.
+3. Pin **Pop-up Guard** from the puzzle-piece menu to reach its rule list.
+
+After editing the files, click the reload icon on the extension's card.
+
+**Try it:** content scripts don't run on `file://` pages (unless you turn on *Allow access to file URLs*), so serve the test page:
+```bash
+cd chrome-extension
+python3 -m http.server 8000
+```
+Then open `http://localhost:8000/test.html`. It fires an auto pop-up on load and has buttons for `window.open`, a `_blank` link, a detached link, a form, and the default Allow/Block hosts. `tests/e2e.mjs` drives the same page in Chrome for Testing with Puppeteer (see the comment at the top of the file).
 
 ---
 

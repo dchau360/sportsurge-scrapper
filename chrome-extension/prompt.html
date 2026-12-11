@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="prompt.css">
+</head>
+<body>
+  <div class="card">
+    <div class="title">Pop-up blocked</div>
+    <div class="detail"><span id="source">This page</span> tried to open <b id="host">a new window</b></div>
+    <div class="url" id="url"></div>
+    <div class="buttons">
+      <button data-action="allow">Allow</button>
+      <button data-action="allowAlways">Allow always</button>
+      <button data-action="deny">Deny</button>
+      <button data-action="block" class="danger">Block</button>
+    </div>
+  </div>
+  <script src="prompt.js"></script>
+</body>
+</html>

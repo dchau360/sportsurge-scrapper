@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="name">Pop-up Guard</div>
+    <div class="site" id="site"></div>
+  </header>
+  <label class="toggle" id="pauseRow">
+    <input type="checkbox" id="pause">
+    <span>Pause pop-up blocking on <b id="siteName">this site</b></span>
+  </label>
+  <section>
+    <div class="row head">
+      <span>Remembered rules (<span id="count">0</span>)</span>
+    </div>
+    <form id="addForm" class="row add">
+      <input id="addHost" placeholder="pop-up host, e.g. ads.example.com" autocomplete="off">
+      <select id="addPolicy"><option>Block</option><option>Allow</option></select>
+      <button type="submit">Add</button>
+    </form>
+    <input id="filter" placeholder="Filter rules" autocomplete="off">
+    <ul id="rules"></ul>
+  </section>
+  <section id="pausedSection" hidden>
+    <div class="row head"><span>Paused sites</span></div>
+    <ul id="paused"></ul>
+  </section>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
