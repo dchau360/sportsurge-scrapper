@@ -505,6 +505,7 @@ struct TVMouseView: View {
             HStack(spacing: 10) {
                 keyButton("Back", systemImage: "chevron.backward", command: "BACK")
                 keyButton("Home", systemImage: "house", command: "HOME")
+                keyButton("Refresh", systemImage: "arrow.clockwise", command: "REFRESH")
                 keyButton("Apps", systemImage: "square.on.square", command: "RECENTS")
             }
         }
@@ -524,8 +525,11 @@ struct TVMouseView: View {
             client.send(command)
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
         } label: {
-            Label(title, systemImage: systemImage)
-                .frame(maxWidth: .infinity, minHeight: 44)
+            VStack(spacing: 4) {
+                Image(systemName: systemImage)
+                Text(title).font(.caption)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.bordered)
     }

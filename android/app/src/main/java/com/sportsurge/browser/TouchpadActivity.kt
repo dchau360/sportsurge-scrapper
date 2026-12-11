@@ -330,6 +330,7 @@ class TouchpadActivity : AppCompatActivity() {
         }
         keys.addView(key("◀ Back", "BACK"))
         keys.addView(key("⌂ Home", "HOME"))
+        keys.addView(key("↻ Refresh", "REFRESH"))
         keys.addView(key("▢ Apps", "RECENTS"))
         col.addView(keys)
 

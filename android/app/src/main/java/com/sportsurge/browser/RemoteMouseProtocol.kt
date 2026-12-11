@@ -17,6 +17,7 @@ package com.sportsurge.browser
  *   C                  tap at the cursor
  *   LC                 long-press at the cursor
  *   BACK | HOME | RECENTS
+ *   REFRESH            reload the page (Sportsurge app) or send the refresh key to other apps
  *   T <base64 utf-8>   append text to the focused input field
  *   BKSP               delete last character of the focused input field
  *   ENTER              IME "go"/enter on the focused input field

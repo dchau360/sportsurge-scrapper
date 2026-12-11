@@ -73,6 +73,9 @@ class RemoteMouseService : AccessibilityService() {
 
         /** Lets the TV app hide its own D-pad cursor while the phone mouse is in use (main thread). */
         var phoneActivityListener: (() -> Unit)? = null
+
+        /** Set by the TV app while it's on screen: reloads its page (main thread). */
+        var refreshListener: (() -> Unit)? = null
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -601,6 +604,10 @@ class RemoteMouseService : AccessibilityService() {
                         "C" -> main.post { tap(false) }
                         "LC" -> main.post { tap(true) }
                         "BACK" -> main.post { performGlobalAction(GLOBAL_ACTION_BACK) }
+                        "REFRESH" -> main.post {
+                            // Our browser reloads directly; other apps get the generic refresh key.
+                            refreshListener?.invoke() ?: injector.send("KEY ${android.view.KeyEvent.KEYCODE_REFRESH}")
+                        }
                         "HOME" -> main.post { performGlobalAction(GLOBAL_ACTION_HOME) }
                         "RECENTS" -> main.post { performGlobalAction(GLOBAL_ACTION_RECENTS) }
                         "T" -> {

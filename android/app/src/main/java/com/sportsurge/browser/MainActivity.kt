@@ -480,10 +480,12 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         RemoteMouseService.phoneActivityListener = { dpadCursor?.hideNow() }
+        RemoteMouseService.refreshListener = { webView.reload() }
     }
 
     override fun onPause() {
         RemoteMouseService.phoneActivityListener = null
+        RemoteMouseService.refreshListener = null
         super.onPause()
     }
 
