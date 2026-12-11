@@ -2,7 +2,7 @@
 // content scripts, keeps the queue of prompts waiting for an answer, applies
 // the user's choice, and closes new tabs that slipped past the page hook
 // (pop-unders opened through a path inject.js could not wrap).
-import { getRules, getPolicy, setPolicy, isPaused, normHost, seedDefaults } from './rules.js';
+import { getRules, getPolicy, setPolicy, isActiveOn, normHost, seedDefaults } from './rules.js';
 
 const DENY_COOLDOWN_MS = 10_000; // same as the apps' "Deny" cooldown
 const MAX_PENDING_PER_TAB = 3;   // same cap as the iOS queue
@@ -65,8 +65,33 @@ async function resetTab(tabId) {
 }
 
 chrome.webNavigation.onCommitted.addListener((d) => {
-  if (d.frameId === 0) serial(() => resetTab(d.tabId));
+  if (d.frameId === 0) { serial(() => resetTab(d.tabId)); updateIcon(d.tabId, d.url); }
 });
+
+// ---- toolbar icon: grey where blocking is off ------------------------------
+const ICON_ON = { 16: 'icons/icon16.png', 32: 'icons/icon32.png', 48: 'icons/icon48.png', 128: 'icons/icon128.png' };
+const ICON_OFF = { 16: 'icons/off16.png', 32: 'icons/off32.png', 48: 'icons/off48.png', 128: 'icons/off128.png' };
+
+async function updateIcon(tabId, url) {
+  const host = hostOf(url || '');
+  const on = host ? await isActiveOn(host) : false;
+  chrome.action.setIcon({ tabId, path: on ? ICON_ON : ICON_OFF }).catch(() => {});
+  chrome.action.setTitle({ tabId, title: on ? 'Pop-up Guard: blocking pop-ups here' : 'Pop-up Guard: off on this site' }).catch(() => {});
+}
+
+async function updateAllIcons() {
+  for (const tab of await chrome.tabs.query({})) updateIcon(tab.id, tab.url || tab.pendingUrl);
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'sync') return;
+  if (Object.keys(changes).some((k) => k === 'mode' || k.startsWith('site:') || k.startsWith('pause:'))) updateAllIcons();
+});
+chrome.tabs.onActivated.addListener(({ tabId }) => {
+  chrome.tabs.get(tabId).then((t) => updateIcon(t.id, t.url || t.pendingUrl)).catch(() => {});
+});
+chrome.runtime.onStartup.addListener(updateAllIcons);
+chrome.runtime.onInstalled.addListener(updateAllIcons);
 chrome.tabs.onRemoved.addListener((tabId) => { serial(() => resetTab(tabId)); });
 
 // ---- opening ---------------------------------------------------------------
@@ -98,7 +123,7 @@ async function handleAttempt(req) {
     await countBlocked(req.tabId);
     return;
   }
-  if (await isPaused(await topHostOf(req.tabId, req.sourceUrl))) {
+  if (!(await isActiveOn(await topHostOf(req.tabId, req.sourceUrl)))) {
     await openFor(req);
     return;
   }
@@ -184,7 +209,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     switch (msg && msg.type) {
       case 'getConfig': {
         const top = sender.tab ? hostOf(sender.tab.url || '') || (sender.frameId === 0 ? hostOf(sender.url) : '') : '';
-        return { rules: await getRules(), paused: await isPaused(top) };
+        return { rules: await getRules(), paused: !(await isActiveOn(top)) };
       }
       case 'popupRequest': return serial(async () => {
         if (tabId == null) return null;
@@ -228,7 +253,7 @@ async function checkNewTab(tabId, url, sourceTabId, sourceFrameId) {
   if (!url || url.startsWith('chrome') || url.startsWith('edge:')) return;
   const scheme = schemeOf(url);
   if (scheme !== 'http' && scheme !== 'https') return;
-  if (await isPaused(await topHostOf(sourceTabId))) return;
+  if (!(await isActiveOn(await topHostOf(sourceTabId)))) return;
   const host = hostOf(url);
   const policy = await getPolicy(host);
   if (policy === 'Allow') return;

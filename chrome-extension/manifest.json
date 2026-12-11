@@ -1,19 +1,29 @@
 {
   "manifest_version": 3,
   "name": "Sportsurge Pop-up Guard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Blocks page pop-ups and asks Allow / Allow always / Deny / Block, with the same default rules as the Sportsurge browsers.",
   "minimum_chrome_version": "111",
-  "permissions": ["storage", "tabs", "webNavigation"],
-  "host_permissions": ["<all_urls>"],
+  "permissions": [
+    "storage",
+    "tabs",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
   "background": {
     "service_worker": "background.js",
     "type": "module"
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["inject.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "inject.js"
+      ],
       "run_at": "document_start",
       "all_frames": true,
       "match_about_blank": true,
@@ -21,8 +31,12 @@
       "world": "MAIN"
     },
     {
-      "matches": ["<all_urls>"],
-      "js": ["bridge.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "bridge.js"
+      ],
       "run_at": "document_start",
       "all_frames": true,
       "match_about_blank": true,
@@ -31,18 +45,22 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["prompt.html"],
-      "matches": ["<all_urls>"]
+      "resources": [
+        "prompt.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
     }
   ],
   "action": {
     "default_title": "Pop-up Guard",
     "default_popup": "popup.html",
     "default_icon": {
-      "16": "icons/icon16.png",
-      "32": "icons/icon32.png",
-      "48": "icons/icon48.png",
-      "128": "icons/icon128.png"
+      "16": "icons/off16.png",
+      "32": "icons/off32.png",
+      "48": "icons/off48.png",
+      "128": "icons/off128.png"
     }
   },
   "icons": {
