@@ -16,8 +16,9 @@
      unless "Allow access to file URLs" is on):
      <code>python3 -m http.server 8000</code> in <code>chrome-extension/</code>, then open
      <code>http://localhost:8000/test.html</code>.</p>
-  <p>The extension is off on every site until you turn it on: click its toolbar
-     button and tick <b>Turn on for localhost</b>, then reload.</p>
+  <p>The extension only asks on sites you turn on: click its toolbar button and
+     tick <b>Ask about pop-ups on localhost</b>, then reload. Before that, only the
+     Block rules apply (the tiktok button is still blocked; the rest open).</p>
   <p>Each pop-up goes to its own host, so you can try one of the four choices on each.
      Remove the remembered rules from the toolbar popup to start over.</p>
 

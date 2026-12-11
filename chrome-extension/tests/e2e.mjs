@@ -165,7 +165,12 @@ if (phase === 'one') {
   await page.bringToFront();
   await page.reload();
   await sleep(1500);
-  check(!(await promptFrame(page, 800)) && (await tabUrls()).some((x) => x === 'https://example.net/'), 'site turned off: auto pop-up opens without prompt');
+  check(!(await promptFrame(page, 800)), 'prompt off for the site: no prompt for the auto pop-up');
+  await page.click('#defaultblock');
+  await page.click('#open');
+  await sleep(1000);
+  const urls = await tabUrls();
+  check(!urls.some((x) => x.includes('tiktok')) && urls.includes('https://example.com/'), 'prompt off: Block rule still drops tiktok, unknown host opens');
   await closeExtraTabs(page);
   await sw.evaluate(() => chrome.storage.sync.set({ 'site:localhost': true }));
   await sleep(11000); // let the example.net deny cooldown lapse

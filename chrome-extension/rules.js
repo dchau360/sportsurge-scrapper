@@ -2,8 +2,8 @@
 // Chrome profile and survive restarts. One key per host keeps each item far
 // below sync's per-item quota:
 //   "rule:<host>"  -> "Allow" | "Block"   (target host of the pop-up)
-//   "site:<host>"  -> true                (site where blocking is turned on)
-//   "pause:<host>" -> true                (site where blocking is paused)
+//   "site:<host>"  -> true                (site where the prompt is on)
+//   "pause:<host>" -> true                (site where the prompt is off)
 //   "mode"         -> "selected" | "all"  (see below)
 //   "seeded"       -> [hosts]             (defaults already copied in)
 // Policy names match PopupManager on Android/iOS/desktop: Ask, Allow, Block.
@@ -41,10 +41,11 @@ export async function setPolicy(host, policy) {
   }
 }
 
-// ---- where blocking is on -------------------------------------------------
-// mode "selected" (default): blocking is off except on sites the user turned
-//   on ("site:<host>" keys).
-// mode "all": blocking is on everywhere except paused sites ("pause:<host>").
+// ---- where the prompt is on -----------------------------------------------
+// Block rules apply on every site. The Allow / Allow always / Deny / Block
+// prompt only appears where it is turned on:
+// mode "selected" (default): only on sites the user turned on ("site:<host>").
+// mode "all": everywhere except sites where it was turned off ("pause:<host>").
 // A stored host also covers its subdomains: "example.com" covers
 // "v2.example.com".
 
@@ -75,7 +76,7 @@ async function matchingKeys(host, mode) {
   return keys.filter((k) => got[k]);
 }
 
-// Is pop-up blocking on for a page whose top-level host is `host`?
+// Does the prompt appear on a page whose top-level host is `host`?
 export async function isActiveOn(host) {
   const h = normHost(host);
   if (!h) return false;
@@ -84,7 +85,7 @@ export async function isActiveOn(host) {
   return mode === 'all' ? !listed : listed;
 }
 
-// Turn blocking on or off for `host` in the current mode.
+// Turn the prompt on or off for `host` in the current mode.
 export async function setActiveOn(host, active) {
   const h = normHost(host);
   if (!h) return;
@@ -102,7 +103,7 @@ export async function setActiveOn(host, active) {
   }
 }
 
-// Hosts on the current mode's list: turned-on sites, or paused sites.
+// Hosts on the current mode's list: sites turned on, or sites turned off.
 export async function getListedSites(mode) {
   const prefix = listKey(mode || await getMode());
   const all = await chrome.storage.sync.get(null);

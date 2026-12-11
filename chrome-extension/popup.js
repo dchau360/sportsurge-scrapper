@@ -53,7 +53,7 @@ async function render() {
 
   const mode = await getMode();
   const sites = (await getListedSites(mode)).sort();
-  $('sitesTitle').textContent = mode === 'all' ? 'Paused sites' : "Sites where it's on";
+  $('sitesTitle').textContent = mode === 'all' ? 'Sites where it does not ask' : 'Sites where it asks';
   const sl = $('sites');
   sl.textContent = '';
   for (const h of sites) {
@@ -62,7 +62,7 @@ async function render() {
   if (!sites.length) {
     const li = document.createElement('li');
     li.className = 'empty';
-    li.textContent = mode === 'all' ? 'No paused sites.' : 'None yet: open a site and tick the box above.';
+    li.textContent = mode === 'all' ? 'None.' : 'None yet: open a site and tick the box above.';
     sl.appendChild(li);
   }
 }
@@ -73,11 +73,11 @@ async function init() {
   const active = siteHost ? await isActiveOn(siteHost) : false;
   $('mode').value = mode;
   $('site').textContent = siteHost || 'No web page in this tab';
-  $('status').textContent = siteHost ? (active ? 'Blocking pop-ups here' : 'Off on this site') : '';
+  $('status').textContent = siteHost ? (active ? 'Asking about pop-ups here' : 'Not asking here: only Block rules apply') : '';
   $('status').className = 'status ' + (active ? 'on' : 'off');
   $('siteLabel').textContent = siteHost
-    ? (mode === 'all' ? 'Block pop-ups on ' : 'Turn on for ') + siteHost
-    : 'Block pop-ups on this site';
+    ? 'Ask about pop-ups on ' + siteHost
+    : 'Ask about pop-ups on this site';
   $('siteActive').disabled = !siteHost;
   $('siteRow').classList.toggle('disabled', !siteHost);
   $('siteActive').checked = active;
