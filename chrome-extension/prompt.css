@@ -1,0 +1,20 @@
+html, body { margin: 0; padding: 0; background: transparent; }
+body { font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.card {
+  box-sizing: border-box; height: 150px; padding: 12px 14px;
+  background: #202124; color: #e8eaed; border-radius: 12px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.title { font-weight: 600; font-size: 14px; }
+.detail { color: #bdc1c6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detail b { color: #fff; }
+.url { color: #9aa0a6; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.buttons { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+button {
+  font: inherit; font-size: 12px; padding: 7px 4px; border-radius: 8px; cursor: pointer;
+  border: 1px solid #5f6368; background: #303134; color: #e8eaed;
+}
+button:hover { background: #3c4043; }
+button[data-action="allow"], button[data-action="allowAlways"] { border-color: #1a73e8; }
+button.danger { border-color: #d93025; color: #f28b82; }
+button:disabled { opacity: .5; cursor: default; }

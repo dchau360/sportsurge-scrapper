@@ -1,0 +1,21 @@
+body { width: 340px; margin: 0; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #202124; }
+header { padding: 10px 12px; background: #202124; color: #fff; }
+.name { font-weight: 600; font-size: 14px; }
+.site { color: #bdc1c6; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toggle { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid #e0e0e0; cursor: pointer; }
+.toggle.disabled { opacity: .5; cursor: default; }
+section { padding: 8px 12px; }
+.row { display: flex; gap: 6px; align-items: center; }
+.head { font-weight: 600; margin-bottom: 6px; }
+.add input { flex: 1; min-width: 0; }
+input, select, button { font: inherit; font-size: 12px; }
+#filter { width: 100%; box-sizing: border-box; margin: 6px 0; }
+ul { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
+li { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid #f1f3f4; }
+li .host { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.policy { font-size: 11px; padding: 1px 6px; border-radius: 8px; }
+.policy.Block { background: #fce8e6; color: #c5221f; }
+.policy.Allow { background: #e6f4ea; color: #137333; }
+li button { border: 0; background: none; color: #5f6368; cursor: pointer; font-size: 14px; padding: 0 4px; }
+li button:hover { color: #d93025; }
+.empty { color: #80868b; padding: 6px 0; }

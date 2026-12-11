@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pop-up Guard test page</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+  button, a.btn { display: inline-block; margin: 4px 0; padding: 8px 12px; font: inherit; }
+  code { background: #f1f3f4; padding: 1px 4px; border-radius: 4px; }
+  #log { background: #202124; color: #e8eaed; padding: 10px; border-radius: 8px; min-height: 60px; white-space: pre-wrap; font: 12px monospace; }
+</style>
+</head>
+<body>
+  <h1>Pop-up Guard test page</h1>
+  <p>Serve this folder over HTTP (content scripts do not run on <code>file://</code>
+     unless "Allow access to file URLs" is on):
+     <code>python3 -m http.server 8000</code> in <code>chrome-extension/</code>, then open
+     <code>http://localhost:8000/test.html</code>.</p>
+  <p>Each pop-up goes to its own host, so you can try one of the four choices on each.
+     Remove the remembered rules from the toolbar popup to start over.</p>
+
+  <h2>1. Auto pop-up on load</h2>
+  <p>On load, the page calls <code>window.open('https://example.net/')</code> without a click.</p>
+
+  <h2>2. window.open from a click</h2>
+  <button id="open">window.open('https://example.com/')</button>
+
+  <h2>3. target=_blank link</h2>
+  <a class="btn" id="blank" href="https://example.org/" target="_blank">Open https://example.org/ in a new tab</a>
+
+  <h2>Other tricks</h2>
+  <button id="detached">Detached &lt;a target=_blank&gt;.click() to https://www.iana.org/</button><br>
+  <form id="form" action="https://www.wikipedia.org/" method="get" target="_blank" style="display:inline">
+    <button type="submit">Form with target=_blank to https://www.wikipedia.org/</button>
+  </form><br>
+  <button id="blankpop">window.open('about:blank') (dropped silently)</button><br>
+  <button id="defaultblock">window.open('https://www.tiktok.com/') (Block by default)</button><br>
+  <button id="defaultallow">window.open('https://sportsupa.org/') (Allow by default)</button>
+
+  <h2>Log</h2>
+  <div id="log"></div>
+
+  <script>
+    const log = (m) => { document.getElementById('log').textContent += new Date().toLocaleTimeString() + '  ' + m + '\n'; };
+    window.addEventListener('load', () => {
+      const w = window.open('https://example.net/');
+      log('auto pop-up on load -> ' + (w ? 'window returned' : 'null (held or blocked)'));
+    });
+    document.getElementById('open').onclick = () => {
+      const w = window.open('https://example.com/');
+      log('window.open click -> ' + (w ? 'window returned' : 'null (held or blocked)'));
+    };
+    document.getElementById('blank').addEventListener('click', () => log('_blank link clicked'));
+    document.getElementById('detached').onclick = () => {
+      const a = document.createElement('a');
+      a.href = 'https://www.iana.org/';
+      a.target = '_blank';
+      a.click();
+      log('detached link clicked');
+    };
+    document.getElementById('blankpop').onclick = () => log('about:blank -> ' + (window.open('about:blank') ? 'window' : 'null'));
+    document.getElementById('defaultblock').onclick = () => log('tiktok -> ' + (window.open('https://www.tiktok.com/') ? 'window' : 'null'));
+    document.getElementById('defaultallow').onclick = () => log('sportsupa -> ' + (window.open('https://sportsupa.org/') ? 'window' : 'null'));
+  </script>
+</body>
+</html>
