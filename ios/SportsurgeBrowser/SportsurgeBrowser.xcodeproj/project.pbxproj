@@ -18,6 +18,7 @@
 		26403FC16BF16B44D6EE61EC /* MacWindowCastService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6002DBDDB37670DAF22905E6 /* MacWindowCastService.swift */; };
 		2FB29947ECE28E16A6DD3ED4 /* AirPlayPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E490D3B60CD701E17A5B89B /* AirPlayPlayerView.swift */; };
 		2FF674242083C2A43F6BE622 /* ChromecastController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 018295B0511BFE1B21526CBB /* ChromecastController.swift */; };
+		31E61965517988B2022E16A3 /* TVMouseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC2CFC79F41C700B99C788BB /* TVMouseView.swift */; };
 		3A0ED27E49C1FEFA131D84D2 /* default_popup_policies.json in Resources */ = {isa = PBXBuildFile; fileRef = 93AE0EE335ABDE2282E21F6D /* default_popup_policies.json */; };
 		3BF236C81C28DC8668B98B3D /* GoogleCastDynamic in Frameworks */ = {isa = PBXBuildFile; productRef = 31B704448AE49030837E2E5D /* GoogleCastDynamic */; };
 		4594FE800187F7014669A8A3 /* BookmarkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45BDBA0930A2882085D64866 /* BookmarkManager.swift */; };
@@ -25,6 +26,7 @@
 		4F84C0818DD4F3964B2DA75F /* DLNAController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18379488A75BB875A5170DA3 /* DLNAController.swift */; };
 		55C20A1E23A4DA2D269AC7BB /* StreamHistoryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7099E229348F81109E033F17 /* StreamHistoryManager.swift */; };
 		5815A352B51552F12C647DD6 /* DLNAController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18379488A75BB875A5170DA3 /* DLNAController.swift */; };
+		5D8516C0EE71C5B34BC10859 /* TVMouseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC2CFC79F41C700B99C788BB /* TVMouseView.swift */; };
 		63FA2F5549852D1B90CED6A6 /* PopupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C48D26B6E541F7B14EAB7B /* PopupManager.swift */; };
 		6927DC281F5A50F2BB55F026 /* PopupSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C254A0FAEBA9E618F9D31FE3 /* PopupSettingsView.swift */; };
 		6A7DC309C230F1908F5AD58A /* SportsurgeBrowserApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9811CC9811502F3FFE6CF4F5 /* SportsurgeBrowserApp.swift */; };
@@ -72,6 +74,7 @@
 		9811CC9811502F3FFE6CF4F5 /* SportsurgeBrowserApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SportsurgeBrowserApp.swift; sourceTree = "<group>"; };
 		A3A5EC8E612A7497EF4FF5EC /* FloatingWebPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingWebPlayer.swift; sourceTree = "<group>"; };
 		A498B3C18A3423FCBB5A428C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		BC2CFC79F41C700B99C788BB /* TVMouseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVMouseView.swift; sourceTree = "<group>"; };
 		C254A0FAEBA9E618F9D31FE3 /* PopupSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopupSettingsView.swift; sourceTree = "<group>"; };
 		D4C48D26B6E541F7B14EAB7B /* PopupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopupManager.swift; sourceTree = "<group>"; };
 		E891865B1B96A9C15292063C /* BrowserModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserModels.swift; sourceTree = "<group>"; };
@@ -108,6 +111,7 @@
 				468101C41BE4A8E6D04EACF2 /* ContentView.swift */,
 				A3A5EC8E612A7497EF4FF5EC /* FloatingWebPlayer.swift */,
 				C254A0FAEBA9E618F9D31FE3 /* PopupSettingsView.swift */,
+				BC2CFC79F41C700B99C788BB /* TVMouseView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -283,6 +287,7 @@
 				C053FCF1D4F735D7A32A5AD9 /* StreamHistoryManager.swift in Sources */,
 				967ABA123DD8B74886323AD9 /* StreamShareService.swift in Sources */,
 				C630483EF556465653CB94C7 /* StreamSniffer.swift in Sources */,
+				31E61965517988B2022E16A3 /* TVMouseView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -309,6 +314,7 @@
 				55C20A1E23A4DA2D269AC7BB /* StreamHistoryManager.swift in Sources */,
 				6B9944F0C786D8F6547C5A34 /* StreamShareService.swift in Sources */,
 				7B657EC4D87D273EAAB768B8 /* StreamSniffer.swift in Sources */,
+				5D8516C0EE71C5B34BC10859 /* TVMouseView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -29,9 +29,10 @@
 	<array>
 		<string>_googlecast._tcp</string>
 		<string>_CC1AD845._googlecast._tcp</string>
+		<string>_ssmouse._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Sportsurge Browser uses the local network to discover and cast streams to Chromecast, DLNA, and AirPlay devices.</string>
+	<string>Sportsurge Browser uses the local network to discover and cast streams to Chromecast, DLNA, and AirPlay devices, and to use your phone as a mouse for the Sportsurge TV app.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

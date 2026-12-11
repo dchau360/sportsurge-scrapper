@@ -20,6 +20,7 @@ struct ContentView: View {
     @State private var showPopupSettings = false
     @State private var showTabsSheet = false
     @State private var showBookmarksSheet = false
+    @State private var showTVMouse = false
 
     private var activeTab: BrowserTab {
         let safeIndex = min(max(0, activeTabIndex), tabs.count - 1)
@@ -142,6 +143,11 @@ struct ContentView: View {
         .sheet(isPresented: $showTabsSheet) {
             tabsSheet
         }
+        #if os(iOS)
+        .fullScreenCover(isPresented: $showTVMouse) {
+            TVMouseView()
+        }
+        #endif
         .sheet(isPresented: $showBookmarksSheet) {
             BookmarksView(bookmarkManager: bookmarkManager) { url in
                 activeTab.load(input: url)
@@ -367,6 +373,16 @@ struct ContentView: View {
             }
 
             Spacer()
+
+            #if os(iOS)
+            Button {
+                showTVMouse = true
+            } label: {
+                Image(systemName: "computermouse")
+            }
+
+            Spacer()
+            #endif
 
             Button {
                 showTabsSheet = true

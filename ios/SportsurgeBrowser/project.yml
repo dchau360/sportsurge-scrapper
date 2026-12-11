@@ -42,10 +42,11 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
-        NSLocalNetworkUsageDescription: "Sportsurge Browser uses the local network to discover and cast streams to Chromecast, DLNA, and AirPlay devices."
+        NSLocalNetworkUsageDescription: "Sportsurge Browser uses the local network to discover and cast streams to Chromecast, DLNA, and AirPlay devices, and to use your phone as a mouse for the Sportsurge TV app."
         NSBonjourServices:
           - _googlecast._tcp
           - _CC1AD845._googlecast._tcp
+          - _ssmouse._tcp
         UIBackgroundModes:
           - audio
 

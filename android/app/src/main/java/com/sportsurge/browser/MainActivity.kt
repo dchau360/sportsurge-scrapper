@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.Message
 import android.text.InputType
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -50,6 +51,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var castBtn: Button
     private lateinit var starBtn: Button
     private lateinit var popupManager: PopupManager
+    private lateinit var mouseBtn: Button
+    private var dpadCursor: DpadCursor? = null
+    private var lastPlayPauseAt = 0L
 
     private val detectedStreams = mutableListOf<DetectedStream>()
     private val recentStreams = mutableListOf<DetectedStream>()
@@ -109,6 +113,8 @@ class MainActivity : AppCompatActivity() {
         starBtn = makeIconButton("☆") { toggleBookmarkCurrent() }
         castBtn = makeIconButton("Cast (0)") { showCastSheet() }
         val rulesBtn = makeIconButton("🛡") { showPopupRulesDialog() }
+        mouseBtn = makeIconButton("🖱") { if (isTv()) toggleDpadMouse() else showPhoneMouse() }
+        if (isTv()) mouseBtn.setOnLongClickListener { showPhoneMouse(); true }
 
         topBar.addView(backBtn)
         topBar.addView(reloadBtn)
@@ -116,6 +122,7 @@ class MainActivity : AppCompatActivity() {
         topBar.addView(starBtn)
         topBar.addView(castBtn)
         topBar.addView(rulesBtn)
+        topBar.addView(mouseBtn)
 
         // Favorites bar
         val favScroll = HorizontalScrollView(this).apply {
@@ -213,8 +220,24 @@ class MainActivity : AppCompatActivity() {
 
         root.addView(topBar)
         root.addView(favScroll)
-        root.addView(webView)
+        val webFrame = android.widget.FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+        }
+        webView.layoutParams = android.widget.FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        webFrame.addView(webView)
+        root.addView(webFrame)
         setContentView(root)
+
+        if (isTv()) {
+            // Built-in "mouse toggle": D-pad drives a cursor over the page, OK clicks.
+            dpadCursor = DpadCursor(webView, webFrame) {
+                (webView.focusSearch(View.FOCUS_UP) ?: mouseBtn).requestFocus()
+            }.apply { enabled = prefs.getBoolean("dpad_mouse", true) }
+            webView.setOnFocusChangeListener { _, _ -> dpadCursor?.refreshVisibility() }
+            webView.post { webView.requestFocus() }
+        }
 
         webView.loadUrl("https://v2.sportsurge.net/")
     }
@@ -438,6 +461,80 @@ class MainActivity : AppCompatActivity() {
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        RemoteMouseService.phoneActivityListener = { dpadCursor?.hideNow() }
+    }
+
+    override fun onPause() {
+        RemoteMouseService.phoneActivityListener = null
+        super.onPause()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val cursor = dpadCursor
+        if (cursor != null) {
+            // Double-press play/pause toggles the cursor, like the Mouse Toggle app.
+            if (event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                val now = android.os.SystemClock.uptimeMillis()
+                if (now - lastPlayPauseAt < 450) { lastPlayPauseAt = 0; toggleDpadMouse(); return true }
+                lastPlayPauseAt = now
+            }
+            if (cursor.handleKey(event)) return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun toggleDpadMouse() {
+        val cursor = dpadCursor ?: return
+        cursor.enabled = !cursor.enabled
+        prefs.edit().putBoolean("dpad_mouse", cursor.enabled).apply()
+        if (cursor.enabled) {
+            webView.requestFocus()
+            Toast.makeText(this, "Mouse ON: arrows move the cursor, OK clicks, push past the top/bottom edge to scroll", Toast.LENGTH_LONG).show()
+        } else {
+            Toast.makeText(this, "Mouse OFF: arrows move between links", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun isTv(): Boolean =
+        (getSystemService(Context.UI_MODE_SERVICE) as android.app.UiModeManager).currentModeType ==
+            android.content.res.Configuration.UI_MODE_TYPE_TELEVISION
+
+    /** Phone: open the touchpad. TV: show whether the cursor service is on and how to turn it on. */
+    private fun showPhoneMouse() {
+        if (!isTv()) {
+            startActivity(Intent(this, TouchpadActivity::class.java))
+            return
+        }
+        val ip = try {
+            java.net.NetworkInterface.getNetworkInterfaces().toList()
+                .filter { it.isUp && !it.isLoopback }
+                .flatMap { it.inetAddresses.toList() }
+                .firstOrNull { it is java.net.Inet4Address }?.hostAddress
+        } catch (_: Exception) { null } ?: "unknown"
+        val on = RemoteMouseService.isRunning
+        val msg = if (on) {
+            "Phone Mouse is ON.\n\nOn your phone, open Sportsurge Browser, tap 🖱 and pick this TV " +
+                "(or enter $ip). The first time, type the PIN that appears at the top of the TV."
+        } else {
+            "Phone Mouse is OFF.\n\nTo use your phone as a mouse for this TV, open Accessibility settings and turn on " +
+                "\"Sportsurge Phone Mouse\". Then on your phone, open Sportsurge Browser, tap 🖱 and pick this TV (or enter $ip)."
+        }
+        val b = AlertDialog.Builder(this).setTitle("Phone Mouse").setMessage(msg)
+            .setPositiveButton(if (on) "OK" else "Open Accessibility settings") { _, _ ->
+                if (!on) {
+                    try {
+                        startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    } catch (_: Exception) {
+                        Toast.makeText(this, "Accessibility settings not available", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        if (!on) b.setNegativeButton("Cancel", null)
+        b.show()
     }
 
     private fun showPopupRulesDialog() {

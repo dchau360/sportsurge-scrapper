@@ -68,6 +68,15 @@ cd android
 ```
 Output APK: `android/app/build/outputs/apk/debug/app-debug.apk`
 
+**Remote-friendly TV cursor (built-in "Mouse Toggle"):** on Android TV the 🖱 button toggles a cursor over the page: the D-pad moves it (it speeds up while held), OK clicks (hold = long-press/drag), and pushing past the top/bottom edge scrolls. Pushing up when the page is already at the top hands focus back to the toolbar. Double-press play/pause also toggles it.
+
+**Phone as a TV mouse:** the iOS and Android phone apps have a touchpad (🖱 / mouse icon) that controls the TV app's system-wide cursor over Wi-Fi (Bonjour `_ssmouse._tcp`, TCP port 47800, PIN pairing on first connect).
+On the TV, turn on the **Sportsurge Phone Mouse** accessibility service (hold 🖱 in the TV app for a shortcut), or over ADB:
+```bash
+adb shell settings put secure enabled_accessibility_services com.sportsurge.browser/com.sportsurge.browser.RemoteMouseService
+```
+Devices like the Chromecast report no touchscreen, so Android rejects taps from accessibility services. To work around this, the service starts a small touch helper through the TV's own network ADB (port 5555). The first time, the TV asks to **Allow USB debugging**: tick *Always allow*. If you don't allow it, taps and scrolls fall back to accessibility actions.
+
 **Install via ADB (Phone or Android TV):**
 ```bash
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk

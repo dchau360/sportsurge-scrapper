@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_mouse_label">Sportsurge Phone Mouse</string>
+    <string name="remote_mouse_description">Shows a mouse cursor on the TV that you control from the Sportsurge Browser app on your phone. It taps, scrolls and types only when a paired phone tells it to.</string>
+</resources>
