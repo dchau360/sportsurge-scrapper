@@ -104,6 +104,9 @@ class RemoteMouseClient(context: Context, private val onState: (State, String?) 
         send("T " + Base64.encodeToString(text.toByteArray(Charsets.UTF_8), Base64.NO_WRAP))
     }
 
+    /** Send to TV: open [url] in the TV's Sportsurge browser. */
+    fun openUrl(url: String) = send("OPEN " + Base64.encodeToString(url.toByteArray(Charsets.UTF_8), Base64.NO_WRAP))
+
     fun close() {
         closed = true
         isConnected = false

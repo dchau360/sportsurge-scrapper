@@ -19,6 +19,7 @@ package com.sportsurge.browser
  *   BACK | HOME | RECENTS
  *   REFRESH            reload the page (Sportsurge app) or send the refresh key to other apps
  *   T <base64 utf-8>   append text to the focused input field
+ *   OPEN <base64 url>  open the page in the TV's Sportsurge browser (Send to TV)
  *   BKSP               delete last character of the focused input field
  *   ENTER              IME "go"/enter on the focused input field
  *   PING               keep-alive (server replies PONG)

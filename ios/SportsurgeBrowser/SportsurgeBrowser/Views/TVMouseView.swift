@@ -68,7 +68,12 @@ final class TVMouseClient: ObservableObject {
 
     // MARK: Connection
 
-    func connect(to tv: FoundTV) { connect(endpoint: tv.endpoint, key: tv.name, label: tv.name) }
+    var lastTVName: String { defaults.string(forKey: "tvmouse.lastTV") ?? "" }
+
+    func connect(to tv: FoundTV) {
+        defaults.set(tv.name, forKey: "tvmouse.lastTV")
+        connect(endpoint: tv.endpoint, key: tv.name, label: tv.name)
+    }
 
     func connect(host raw: String) {
         let host = raw.trimmingCharacters(in: .whitespaces)
@@ -166,6 +171,9 @@ final class TVMouseClient: ObservableObject {
 
     /// Show "connecting" while the TV checks the PIN, instead of re-showing the PIN prompt.
     func awaitPinReply() { status = .connecting(label) }
+
+    /// Send to TV: open the page in the TV's Sportsurge browser.
+    func openURL(_ url: String) { send("OPEN " + Data(url.utf8).base64EncodedString()) }
 
     func submitPin(_ pin: String) { send("PIN \(pin.trimmingCharacters(in: .whitespaces))") }
     func move(_ dx: CGFloat, _ dy: CGFloat) { send(String(format: "M %.1f %.1f", dx, dy)) }

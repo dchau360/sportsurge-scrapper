@@ -365,6 +365,18 @@ class RemoteMouseService : AccessibilityService() {
         n?.performAction(if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
     }
 
+    /** Send to TV: bring the Sportsurge browser to the front and load the page there. */
+    private fun openInBrowser(url: String) {
+        val intent = android.content.Intent(this, MainActivity::class.java)
+            .putExtra(MainActivity.EXTRA_OPEN_URL, url)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not open browser for sent URL", e)
+        }
+    }
+
     // ---- text
 
     private fun focusedInput(): AccessibilityNodeInfo? =
@@ -615,6 +627,12 @@ class RemoteMouseService : AccessibilityService() {
                                 String(Base64.decode(parts.getOrNull(1).orEmpty(), Base64.NO_WRAP), Charsets.UTF_8)
                             } catch (_: Exception) { "" }
                             if (text.isNotEmpty()) main.post { typeText(text) }
+                        }
+                        "OPEN" -> {
+                            val url = try {
+                                String(Base64.decode(parts.getOrNull(1).orEmpty(), Base64.NO_WRAP), Charsets.UTF_8).trim()
+                            } catch (_: Exception) { "" }
+                            if (url.isNotEmpty()) main.post { openInBrowser(url) }
                         }
                         "BKSP" -> main.post { backspace() }
                         "ENTER" -> main.post { pressEnter() }

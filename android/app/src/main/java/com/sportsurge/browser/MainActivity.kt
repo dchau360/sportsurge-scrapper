@@ -45,6 +45,10 @@ import java.util.Date
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
+    companion object {
+        const val EXTRA_OPEN_URL = "com.sportsurge.browser.OPEN_URL"
+    }
+
     private lateinit var webView: WebView
     private lateinit var urlInput: EditText
     private lateinit var favoritesContainer: LinearLayout
@@ -53,6 +57,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var popupManager: PopupManager
     private lateinit var mouseBtn: Button
     private var dpadCursor: DpadCursor? = null
+    private lateinit var webFrame: android.widget.FrameLayout
+    private val chromeBars = mutableListOf<View>()
+    private var fullscreenView: View? = null
+    /** Host of the page in front, kept for the background request filter (WebView getters are main-thread only). */
+    @Volatile private var currentPageHost: String = ""
+    private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
     private var lastPlayPauseAt = 0L
 
     private val detectedStreams = mutableListOf<DetectedStream>()
@@ -102,8 +112,11 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                 setMargins(10, 0, 10, 0)
             }
-            setOnEditorActionListener { _, actionId, _ ->
-                if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_DONE) {
+            setSelectAllOnFocus(true)
+            setOnEditorActionListener { _, actionId, event ->
+                val enterKey = actionId == EditorInfo.IME_NULL &&
+                    event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN
+                if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_DONE || enterKey) {
                     loadInput(text.toString())
                     true
                 } else false
@@ -115,6 +128,8 @@ class MainActivity : AppCompatActivity() {
         val rulesBtn = makeIconButton("🛡") { showPopupRulesDialog() }
         mouseBtn = makeIconButton("🖱") { if (isTv()) toggleDpadMouse() else showPhoneMouse() }
         if (isTv()) mouseBtn.setOnLongClickListener { showPhoneMouse(); true }
+        // Phones: send the page (or any address) to the TV's browser.
+        val sendTvBtn = makeIconButton("📺") { SendToTvDialog(this, webView.url ?: urlInput.text.toString()).show() }
 
         topBar.addView(backBtn)
         topBar.addView(reloadBtn)
@@ -123,6 +138,7 @@ class MainActivity : AppCompatActivity() {
         topBar.addView(castBtn)
         topBar.addView(rulesBtn)
         topBar.addView(mouseBtn)
+        if (!isTv()) topBar.addView(sendTvBtn)
 
         // Favorites bar
         val favScroll = HorizontalScrollView(this).apply {
@@ -149,6 +165,7 @@ class MainActivity : AppCompatActivity() {
 
         webView.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                currentPageHost = url?.let { Uri.parse(it).host } ?: ""
                 if (url != null) {
                     urlInput.setText(url)
                     updateStarIcon()
@@ -159,6 +176,25 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 view?.evaluateJavascript(StreamSniffer.injectionScript, null)
                 updateStarIcon()
+            }
+
+            // On the Chromecast the WebView sometimes doesn't put a newly loaded page on screen until
+            // something else redraws it (e.g. a key press); nudge it when the new page becomes visible.
+            override fun onPageCommitVisible(view: WebView?, url: String?) {
+                view?.invalidate()
+                view?.postDelayed({ view.invalidate() }, 500)
+            }
+
+            override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
+                currentPageHost = url?.let { Uri.parse(it).host } ?: currentPageHost
+            }
+
+            // A crashed or killed page renderer would otherwise take the whole app down with it.
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
+                android.util.Log.w("MainActivity", "WebView renderer gone (crashed=${detail?.didCrash()}); restarting page")
+                Toast.makeText(this@MainActivity, "The page stopped responding — reloading", Toast.LENGTH_SHORT).show()
+                recreate()
+                return true
             }
 
             override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
@@ -177,7 +213,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 val host = request.url?.host ?: ""
-                if (host.isNotBlank() && popupManager.getPolicy(host) == PopupPolicy.BLOCK && host != Uri.parse(webView.url ?: "").host) {
+                if (host.isNotBlank() && popupManager.getPolicy(host) == PopupPolicy.BLOCK && host != currentPageHost) {
                     return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
                 }
                 return super.shouldInterceptRequest(view, request)
@@ -196,6 +232,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.webChromeClient = object : WebChromeClient() {
+            // Page video fullscreen (the player's maximize button).
+            override fun onShowCustomView(view: View, callback: CustomViewCallback) = enterFullscreen(view, callback)
+            override fun onHideCustomView() = exitFullscreen()
+
             override fun onCreateWindow(view: WebView?, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message?): Boolean {
                 val hit = view?.hitTestResult
                 val extraUrl = hit?.extra
@@ -220,7 +260,9 @@ class MainActivity : AppCompatActivity() {
 
         root.addView(topBar)
         root.addView(favScroll)
-        val webFrame = android.widget.FrameLayout(this).apply {
+        chromeBars += topBar
+        chromeBars += favScroll
+        webFrame = android.widget.FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
         webView.layoutParams = android.widget.FrameLayout.LayoutParams(
@@ -234,7 +276,9 @@ class MainActivity : AppCompatActivity() {
         // when there is no page history.
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) {
+                if (fullscreenView != null) {
+                    exitFullscreen()
+                } else if (webView.canGoBack()) {
                     webView.goBack()
                 } else {
                     isEnabled = false
@@ -245,15 +289,17 @@ class MainActivity : AppCompatActivity() {
         })
 
         if (isTv()) {
+            installTvLiteMode()
             // Built-in "mouse toggle": D-pad drives a cursor over the page, OK clicks.
-            dpadCursor = DpadCursor(webView, webFrame) {
+            dpadCursor = DpadCursor(webView) {
                 (webView.focusSearch(View.FOCUS_UP) ?: mouseBtn).requestFocus()
             }.apply { enabled = prefs.getBoolean("dpad_mouse", true) }
             webView.setOnFocusChangeListener { _, _ -> dpadCursor?.refreshVisibility() }
             webView.post { webView.requestFocus() }
         }
 
-        webView.loadUrl("https://v2.sportsurge.net/")
+        val sentUrl = intent?.getStringExtra(EXTRA_OPEN_URL)
+        if (sentUrl.isNullOrBlank()) webView.loadUrl("https://v2.sportsurge.net/") else loadInput(sentUrl)
     }
 
     private fun makeIconButton(label: String, onClick: () -> Unit): Button {
@@ -477,10 +523,77 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * Blur-behind effects (CSS backdrop-filter) are the most expensive thing streaming sites draw and can
+     * stall the TV's GPU for seconds. Turn them off in every frame of every page, from document start.
+     */
+    private fun installTvLiteMode() {
+        if (!androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) return
+        val js = """
+            (function(){
+              var css='*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}';
+              function add(){
+                if(document.getElementById('__ss_tv_lite')) return;
+                var s=document.createElement('style'); s.id='__ss_tv_lite'; s.textContent=css;
+                (document.head||document.documentElement).appendChild(s);
+              }
+              add(); document.addEventListener('DOMContentLoaded', add);
+            })();
+        """.trimIndent()
+        androidx.webkit.WebViewCompat.addDocumentStartJavaScript(webView, js, setOf("*"))
+    }
+
+    override fun onDestroy() {
+        dpadCursor?.release()
+        super.onDestroy()
+    }
+
+    private fun enterFullscreen(view: View, callback: WebChromeClient.CustomViewCallback) {
+        if (fullscreenView != null) { callback.onCustomViewHidden(); return }
+        fullscreenView = view
+        fullscreenCallback = callback
+        view.setBackgroundColor(Color.BLACK)
+        view.isFocusable = true
+        // Inside webFrame (under the D-pad cursor layer), with the toolbar hidden so it fills the screen.
+        webFrame.addView(view, 1, android.widget.FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        chromeBars.forEach { it.visibility = View.GONE }
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+            hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+        view.requestFocus()
+        dpadCursor?.touchTarget = view
+    }
+
+    private fun exitFullscreen() {
+        val view = fullscreenView ?: return
+        fullscreenView = null
+        dpadCursor?.touchTarget = null
+        webFrame.removeView(view)
+        chromeBars.forEach { it.visibility = View.VISIBLE }
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+            .show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        fullscreenCallback?.onCustomViewHidden()
+        fullscreenCallback = null
+        webView.requestFocus()
+    }
+
+    /** A phone sent a page to open (Send to TV), while the browser was already running. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val url = intent.getStringExtra(EXTRA_OPEN_URL) ?: return
+        exitFullscreen()
+        loadInput(url)
+        webView.requestFocus()
+    }
+
     override fun onResume() {
         super.onResume()
         RemoteMouseService.phoneActivityListener = { dpadCursor?.hideNow() }
         RemoteMouseService.refreshListener = { webView.reload() }
+        webView.postDelayed({ webView.invalidate() }, 300)
     }
 
     override fun onPause() {

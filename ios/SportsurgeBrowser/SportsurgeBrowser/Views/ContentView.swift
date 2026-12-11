@@ -21,6 +21,7 @@ struct ContentView: View {
     @State private var showTabsSheet = false
     @State private var showBookmarksSheet = false
     @State private var showTVMouse = false
+    @State private var showSendToTV = false
 
     private var activeTab: BrowserTab {
         let safeIndex = min(max(0, activeTabIndex), tabs.count - 1)
@@ -146,6 +147,9 @@ struct ContentView: View {
         #if os(iOS)
         .fullScreenCover(isPresented: $showTVMouse) {
             TVMouseView()
+        }
+        .sheet(isPresented: $showSendToTV) {
+            SendToTVView(initialURL: activeTab.urlString)
         }
         #endif
         .sheet(isPresented: $showBookmarksSheet) {
@@ -380,6 +384,15 @@ struct ContentView: View {
             } label: {
                 Image(systemName: "computermouse")
             }
+
+            Spacer()
+
+            Button {
+                showSendToTV = true
+            } label: {
+                Image(systemName: "tv.and.mediabox")
+            }
+            .accessibilityLabel("Send to TV")
 
             Spacer()
             #endif

@@ -6,8 +6,10 @@ import android.view.Choreographer
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.graphics.PixelFormat
+import android.view.Gravity
 import android.view.View
-import android.widget.FrameLayout
+import android.view.WindowManager
 import android.webkit.WebView
 import kotlin.math.min
 
@@ -16,10 +18,12 @@ import kotlin.math.min
  * cursor over the WebView and OK taps where it points (hold OK = long-press / drag).
  * Pushing against the top or bottom edge scrolls the element under the cursor; pushing up when the
  * page can't scroll any further hands focus back to the toolbar via [onExitTop].
+ *
+ * The pointer lives in its own small panel window: moving a view inside the activity window would make
+ * the whole WebView redraw every frame, which overloads weak TV GPUs.
  */
 class DpadCursor(
     private val webView: WebView,
-    host: FrameLayout,
     private val onExitTop: () -> Unit,
 ) {
     private val density = webView.resources.displayMetrics.density
@@ -35,6 +39,12 @@ class DpadCursor(
     private var exitPending = false
     private var touchDownTime = -1L
 
+    /** While a page video is fullscreen, taps go to its fullscreen view instead of the WebView. */
+    var touchTarget: View? = null
+        set(v) { releaseTouch(); field = v; refreshVisibility() }
+
+    private val target get() = touchTarget ?: webView
+
     var enabled = false
         set(v) {
             field = v
@@ -42,24 +52,47 @@ class DpadCursor(
             refreshVisibility()
         }
 
-    init {
-        val size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 26f, webView.resources.displayMetrics).toInt()
-        host.addView(cursor, FrameLayout.LayoutParams(size, size))
-    }
+    private val wm = webView.context.getSystemService(WindowManager::class.java)
+    private val size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 26f, webView.resources.displayMetrics).toInt()
+    private val lp = WindowManager.LayoutParams(
+        size, size,
+        WindowManager.LayoutParams.TYPE_APPLICATION_PANEL,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+        PixelFormat.TRANSLUCENT
+    ).apply { gravity = Gravity.TOP or Gravity.START }
+    private var attached = false
+    private val loc = IntArray(2)
 
     private val idleHide = Runnable { cursor.visibility = View.GONE }
 
     /** Hide until the next D-pad press (e.g. when the phone mouse takes over). */
     fun hideNow() {
-        cursor.removeCallbacks(idleHide)
+        webView.removeCallbacks(idleHide)
         cursor.visibility = View.GONE
+    }
+
+    /** Remove the pointer window (call from the activity's onDestroy). */
+    fun release() {
+        webView.removeCallbacks(idleHide)
+        if (attached) try { wm.removeView(cursor) } catch (_: Exception) {}
+        attached = false
+    }
+
+    private fun ensureWindow(): Boolean {
+        if (attached) return true
+        val token = webView.windowToken ?: return false
+        lp.token = token
+        return try { wm.addView(cursor, lp); attached = true; true } catch (_: Exception) { false }
     }
 
     /** Call when the WebView gains or loses focus. */
     fun refreshVisibility() {
-        val show = enabled && webView.hasFocus()
-        cursor.removeCallbacks(idleHide)
-        if (show) cursor.postDelayed(idleHide, 10_000)
+        val show = enabled && target.hasFocus()
+        webView.removeCallbacks(idleHide)
+        if (show) webView.postDelayed(idleHide, 10_000)
         if (show && (x < 0 || x > webView.width || y > webView.height)) {
             x = webView.width / 2f
             y = webView.height / 2f
@@ -69,13 +102,16 @@ class DpadCursor(
     }
 
     private fun place() {
-        cursor.translationX = webView.left + x
-        cursor.translationY = webView.top + y
+        if (cursor.visibility != View.VISIBLE || !ensureWindow()) return
+        webView.getLocationInWindow(loc)
+        lp.x = loc[0] + x.toInt()
+        lp.y = loc[1] + y.toInt()
+        try { wm.updateViewLayout(cursor, lp) } catch (_: Exception) {}
     }
 
     /** Returns true when the key was consumed by the cursor. */
     fun handleKey(e: KeyEvent): Boolean {
-        if (!enabled || !webView.hasFocus()) return false
+        if (!enabled || !target.hasFocus()) return false
         if (e.action == KeyEvent.ACTION_DOWN && e.keyCode in CURSOR_KEYS) refreshVisibility()
         when (e.keyCode) {
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN,
@@ -187,7 +223,7 @@ class DpadCursor(
         """.trimIndent()
         val pushingUp = sy < 0
         webView.evaluateJavascript(js) { result ->
-            if (pushingUp && result == "false" && !exitPending && touchDownTime < 0) {
+            if (pushingUp && result == "false" && !exitPending && touchDownTime < 0 && touchTarget == null) {
                 exitPending = true
                 held.clear()
                 cursor.visibility = View.GONE
@@ -206,7 +242,7 @@ class DpadCursor(
     private fun touch(action: Int) {
         val ev = MotionEvent.obtain(touchDownTime, SystemClock.uptimeMillis(), action, x, y, 0)
         ev.source = InputDevice.SOURCE_TOUCHSCREEN
-        webView.dispatchTouchEvent(ev)
+        target.dispatchTouchEvent(ev)
         ev.recycle()
     }
 }
