@@ -230,6 +230,20 @@ class MainActivity : AppCompatActivity() {
         root.addView(webFrame)
         setContentView(root)
 
+        // Back (remote, phone mouse, or system gesture) goes to the previous page; leaves the app only
+        // when there is no page history.
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (webView.canGoBack()) {
+                    webView.goBack()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
+                }
+            }
+        })
+
         if (isTv()) {
             // Built-in "mouse toggle": D-pad drives a cursor over the page, OK clicks.
             dpadCursor = DpadCursor(webView, webFrame) {
