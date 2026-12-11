@@ -82,6 +82,8 @@ async function closeExtraTabs(keep) {
 if (phase === 'one') {
   const s0 = await storage();
   check(s0['rule:www.tiktok.com'] === 'Block' && s0['rule:sportsupa.org'] === 'Allow', 'default policies seeded (' + Object.keys(s0).filter((k) => k.startsWith('rule:')).length + ' rules)');
+  // Off everywhere by default: the test page has to be turned on first.
+  await sw.evaluate(() => chrome.storage.sync.set({ 'site:localhost': true }));
 
   const page = await browser.newPage();
   page.on('pageerror', (e) => errors.push('page: ' + e.message));
@@ -159,18 +161,18 @@ if (phase === 'one') {
   check(listed.includes('example.org') && listed.includes('www.iana.org'), 'toolbar popup lists remembered rules (' + listed.length + ')');
   await pop.screenshot({ path: path.join(os.tmpdir(), 'popup-guard-popup.png') });
   await pop.close();
-  await sw.evaluate(() => chrome.storage.sync.set({ 'pause:localhost': true }));
+  await sw.evaluate(() => chrome.storage.sync.remove('site:localhost'));
   await page.bringToFront();
   await page.reload();
   await sleep(1500);
-  check(!(await promptFrame(page, 800)) && (await tabUrls()).some((x) => x === 'https://example.net/'), 'paused site: auto pop-up opens without prompt');
+  check(!(await promptFrame(page, 800)) && (await tabUrls()).some((x) => x === 'https://example.net/'), 'site turned off: auto pop-up opens without prompt');
   await closeExtraTabs(page);
-  await sw.evaluate(() => chrome.storage.sync.remove('pause:localhost'));
+  await sw.evaluate(() => chrome.storage.sync.set({ 'site:localhost': true }));
   await sleep(11000); // let the example.net deny cooldown lapse
   await page.reload();
   const pf = await promptFrame(page);
   if (pf) await page.screenshot({ path: path.join(os.tmpdir(), 'popup-guard-prompt.png') });
-  check(!!pf, 'unpaused + cooldown over: prompt shows again');
+  check(!!pf, 'turned back on + cooldown over: prompt shows again');
 }
 
 if (phase === 'two') {

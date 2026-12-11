@@ -1,4 +1,4 @@
-import { getRules, setPolicy, isPaused, setPaused, getPausedSites, normHost } from './rules.js';
+import { getRules, setPolicy, getMode, setMode, isActiveOn, setActiveOn, getListedSites, removeListedSite, normHost } from './rules.js';
 
 const $ = (id) => document.getElementById(id);
 let siteHost = '';
@@ -51,29 +51,48 @@ async function render() {
     ul.appendChild(li);
   }
 
-  const paused = (await getPausedSites()).sort();
-  $('pausedSection').hidden = !paused.length;
-  const pl = $('paused');
-  pl.textContent = '';
-  for (const h of paused) {
-    pl.appendChild(item(h, null, async () => { await setPaused(h, false); init(); }));
+  const mode = await getMode();
+  const sites = (await getListedSites(mode)).sort();
+  $('sitesTitle').textContent = mode === 'all' ? 'Paused sites' : "Sites where it's on";
+  const sl = $('sites');
+  sl.textContent = '';
+  for (const h of sites) {
+    sl.appendChild(item(h, null, async () => { await removeListedSite(h, mode); init(); }));
+  }
+  if (!sites.length) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = mode === 'all' ? 'No paused sites.' : 'None yet: open a site and tick the box above.';
+    sl.appendChild(li);
   }
 }
 
 async function init() {
   siteHost = await currentSite();
+  const mode = await getMode();
+  const active = siteHost ? await isActiveOn(siteHost) : false;
+  $('mode').value = mode;
   $('site').textContent = siteHost || 'No web page in this tab';
-  $('siteName').textContent = siteHost || 'this site';
-  $('pause').disabled = !siteHost;
-  $('pauseRow').classList.toggle('disabled', !siteHost);
-  $('pause').checked = siteHost ? await isPaused(siteHost) : false;
+  $('status').textContent = siteHost ? (active ? 'Blocking pop-ups here' : 'Off on this site') : '';
+  $('status').className = 'status ' + (active ? 'on' : 'off');
+  $('siteLabel').textContent = siteHost
+    ? (mode === 'all' ? 'Block pop-ups on ' : 'Turn on for ') + siteHost
+    : 'Block pop-ups on this site';
+  $('siteActive').disabled = !siteHost;
+  $('siteRow').classList.toggle('disabled', !siteHost);
+  $('siteActive').checked = active;
   render();
 }
 
-$('pause').addEventListener('change', async (e) => {
+$('siteActive').addEventListener('change', async (e) => {
   if (!siteHost) return;
-  await setPaused(siteHost, e.target.checked);
-  render();
+  await setActiveOn(siteHost, e.target.checked);
+  init();
+});
+
+$('mode').addEventListener('change', async (e) => {
+  await setMode(e.target.value);
+  init();
 });
 
 $('filter').addEventListener('input', render);

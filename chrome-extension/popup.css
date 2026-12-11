@@ -19,3 +19,9 @@ li .host { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowr
 li button { border: 0; background: none; color: #5f6368; cursor: pointer; font-size: 14px; padding: 0 4px; }
 li button:hover { color: #d93025; }
 .empty { color: #80868b; padding: 6px 0; }
+.mode { display: flex; gap: 6px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #e0e0e0; }
+.mode select { flex: 1; }
+#sites { max-height: 120px; }
+.status { font-size: 11px; margin-top: 2px; }
+.status.on { color: #81c995; }
+.status.off { color: #bdc1c6; }

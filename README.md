@@ -140,7 +140,7 @@ Opens at `http://localhost:5000`.
 
 ## 6. Chrome Pop-up Guard Extension (`chrome-extension/`)
 
-A Manifest V3 extension that brings the apps' pop-up prompt to desktop Chrome. When a page tries to open a pop-up (`window.open`, a `target=_blank` link, a targeted form, a synthetic click on a hidden link), it asks **Allow** (open this one), **Allow always** (remember Allow for the pop-up's host), **Deny** (block this one, with a 10 s cooldown for that host) or **Block** (remember Block for that host). Remembered hosts open or drop silently. `about:blank` / `javascript:` pop-ups are dropped. It ships the same 42 default rules (`default_popup_policies.json`). Rules are kept in `chrome.storage.sync`, so they survive restarts and follow your Chrome profile. As a backstop, new tabs that bypass the page hook (pop-unders) are closed and prompted for, unless you opened them yourself (Ctrl/Cmd/middle click, or the link's context menu). The toolbar button lists remembered rules with remove buttons, lets you add a rule, and has a **Pause pop-up blocking on this site** switch.
+A Manifest V3 extension that brings the apps' pop-up prompt to desktop Chrome. When a page tries to open a pop-up (`window.open`, a `target=_blank` link, a targeted form, a synthetic click on a hidden link), it asks **Allow** (open this one), **Allow always** (remember Allow for the pop-up's host), **Deny** (block this one, with a 10 s cooldown for that host) or **Block** (remember Block for that host). Remembered hosts open or drop silently. `about:blank` / `javascript:` pop-ups are dropped. It ships the same 42 default rules (`default_popup_policies.json`). Rules are kept in `chrome.storage.sync`, so they survive restarts and follow your Chrome profile. As a backstop, new tabs that bypass the page hook (pop-unders) are closed and prompted for, unless you opened them yourself (Ctrl/Cmd/middle click, or the link's context menu). **It is off on every site until you turn it on:** open a site, click the toolbar button and tick **Turn on for &lt;site&gt;** (a site also covers its subdomains, and `www.` is dropped). The toolbar icon is blue where it's blocking and grey where it's off. To block everywhere instead, switch **Block pop-ups on** to **all sites**; the same switch then pauses individual sites. The toolbar button also lists remembered pop-up rules with remove buttons and lets you add one.
 
 **Install unpacked:**
 1. Open `chrome://extensions` and turn on **Developer mode** (top right).
@@ -154,7 +154,7 @@ After editing the files, click the reload icon on the extension's card.
 cd chrome-extension
 python3 -m http.server 8000
 ```
-Then open `http://localhost:8000/test.html`. It fires an auto pop-up on load and has buttons for `window.open`, a `_blank` link, a detached link, a form, and the default Allow/Block hosts. `tests/e2e.mjs` drives the same page in Chrome for Testing with Puppeteer (see the comment at the top of the file).
+Then open `http://localhost:8000/test.html`, turn the extension on for `localhost` from its toolbar button, and reload. It fires an auto pop-up on load and has buttons for `window.open`, a `_blank` link, a detached link, a form, and the default Allow/Block hosts. `tests/e2e.mjs` drives the same page in Chrome for Testing with Puppeteer (see the comment at the top of the file).
 
 ---
 

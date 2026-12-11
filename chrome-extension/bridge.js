@@ -20,7 +20,7 @@
   }
   loadConfig();
   chrome.storage.onChanged.addListener((changes) => {
-    if (Object.keys(changes).some((k) => k.startsWith("rule:") || k.startsWith("pause:"))) loadConfig();
+    if (Object.keys(changes).some((k) => k === "mode" || k.startsWith("rule:") || k.startsWith("pause:") || k.startsWith("site:"))) loadConfig();
   });
 
   window.addEventListener(EV_REQ, (e) => {

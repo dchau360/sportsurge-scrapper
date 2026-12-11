@@ -2,12 +2,15 @@
 // Chrome profile and survive restarts. One key per host keeps each item far
 // below sync's per-item quota:
 //   "rule:<host>"  -> "Allow" | "Block"   (target host of the pop-up)
+//   "site:<host>"  -> true                (site where blocking is turned on)
 //   "pause:<host>" -> true                (site where blocking is paused)
+//   "mode"         -> "selected" | "all"  (see below)
 //   "seeded"       -> [hosts]             (defaults already copied in)
 // Policy names match PopupManager on Android/iOS/desktop: Ask, Allow, Block.
 
 export const RULE = 'rule:';
 export const PAUSE = 'pause:';
+export const SITE = 'site:';
 
 export function normHost(h) {
   return String(h || '').toLowerCase().trim();
@@ -38,23 +41,76 @@ export async function setPolicy(host, policy) {
   }
 }
 
-export async function isPaused(host) {
+// ---- where blocking is on -------------------------------------------------
+// mode "selected" (default): blocking is off except on sites the user turned
+//   on ("site:<host>" keys).
+// mode "all": blocking is on everywhere except paused sites ("pause:<host>").
+// A stored host also covers its subdomains: "example.com" covers
+// "v2.example.com".
+
+export async function getMode() {
+  const { mode } = await chrome.storage.sync.get('mode');
+  return mode === 'all' ? 'all' : 'selected';
+}
+
+export async function setMode(mode) {
+  await chrome.storage.sync.set({ mode: mode === 'all' ? 'all' : 'selected' });
+}
+
+function hostAndParents(host) {
+  const parts = normHost(host).split('.');
+  const out = [];
+  for (let i = 0; i < parts.length - 1; i++) out.push(parts.slice(i).join('.'));
+  if (!out.length && parts[0]) out.push(parts[0]); // e.g. "localhost"
+  return out;
+}
+
+function listKey(mode) { return mode === 'all' ? PAUSE : SITE; }
+
+async function matchingKeys(host, mode) {
+  const prefix = listKey(mode);
+  const keys = hostAndParents(host).map((h) => prefix + h);
+  if (!keys.length) return [];
+  const got = await chrome.storage.sync.get(keys);
+  return keys.filter((k) => got[k]);
+}
+
+// Is pop-up blocking on for a page whose top-level host is `host`?
+export async function isActiveOn(host) {
   const h = normHost(host);
   if (!h) return false;
-  const got = await chrome.storage.sync.get(PAUSE + h);
-  return !!got[PAUSE + h];
+  const mode = await getMode();
+  const listed = (await matchingKeys(h, mode)).length > 0;
+  return mode === 'all' ? !listed : listed;
 }
 
-export async function setPaused(host, paused) {
+// Turn blocking on or off for `host` in the current mode.
+export async function setActiveOn(host, active) {
   const h = normHost(host);
   if (!h) return;
-  if (paused) await chrome.storage.sync.set({ [PAUSE + h]: true });
-  else await chrome.storage.sync.remove(PAUSE + h);
+  const mode = await getMode();
+  const wantListed = mode === 'all' ? !active : active;
+  if (wantListed) {
+    // "www.example.com" is stored as "example.com" so it covers the site's
+    // other subdomains too.
+    const key = h.startsWith('www.') && h.split('.').length > 2 ? h.slice(4) : h;
+    await chrome.storage.sync.set({ [listKey(mode) + key]: true });
+  } else {
+    // Also drop a parent-domain entry that would keep matching this host.
+    const keys = await matchingKeys(h, mode);
+    if (keys.length) await chrome.storage.sync.remove(keys);
+  }
 }
 
-export async function getPausedSites() {
+// Hosts on the current mode's list: turned-on sites, or paused sites.
+export async function getListedSites(mode) {
+  const prefix = listKey(mode || await getMode());
   const all = await chrome.storage.sync.get(null);
-  return Object.keys(all).filter((k) => k.startsWith(PAUSE)).map((k) => k.slice(PAUSE.length));
+  return Object.keys(all).filter((k) => k.startsWith(prefix)).map((k) => k.slice(prefix.length));
+}
+
+export async function removeListedSite(host, mode) {
+  await chrome.storage.sync.remove(listKey(mode || await getMode()) + normHost(host));
 }
 
 // Copies the bundled defaults (the same default_popup_policies.json the

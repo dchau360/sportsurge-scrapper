@@ -8,11 +8,23 @@
   <header>
     <div class="name">Pop-up Guard</div>
     <div class="site" id="site"></div>
+    <div class="status" id="status"></div>
   </header>
-  <label class="toggle" id="pauseRow">
-    <input type="checkbox" id="pause">
-    <span>Pause pop-up blocking on <b id="siteName">this site</b></span>
+  <label class="toggle" id="siteRow">
+    <input type="checkbox" id="siteActive">
+    <span id="siteLabel">Block pop-ups on this site</span>
   </label>
+  <div class="mode">
+    <span>Block pop-ups on</span>
+    <select id="mode">
+      <option value="selected">only sites I turn on</option>
+      <option value="all">all sites</option>
+    </select>
+  </div>
+  <section>
+    <div class="row head"><span id="sitesTitle">Sites where it's on</span></div>
+    <ul id="sites"></ul>
+  </section>
   <section>
     <div class="row head">
       <span>Remembered rules (<span id="count">0</span>)</span>
@@ -24,10 +36,6 @@
     </form>
     <input id="filter" placeholder="Filter rules" autocomplete="off">
     <ul id="rules"></ul>
-  </section>
-  <section id="pausedSection" hidden>
-    <div class="row head"><span>Paused sites</span></div>
-    <ul id="paused"></ul>
   </section>
   <script type="module" src="popup.js"></script>
 </body>
