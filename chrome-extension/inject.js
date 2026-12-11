@@ -5,13 +5,15 @@
 // the Android, iOS and desktop apps:
 //   Allow -> open normally, Block -> drop silently, otherwise -> hand the
 //   request to bridge.js, which asks the user.
-// The rules and the "paused" flag arrive from bridge.js (isolated world).
+// Where prompts are turned off for the site, only Block rules apply and every
+// other pop-up opens as normal.
+// The rules and the "promptsOff" flag arrive from bridge.js (isolated world).
 (() => {
   'use strict';
   if (window.__ssbPopupGuard) return;
   Object.defineProperty(window, '__ssbPopupGuard', { value: true });
 
-  const EV_CFG = 'ssb-popup:cfg';   // bridge -> page: rules / paused
+  const EV_CFG = 'ssb-popup:cfg';   // bridge -> page: rules / promptsOff
   const EV_REQ = 'ssb-popup:req';   // page -> bridge: a pop-up attempt
   const EV_CMD = 'ssb-popup:cmd';   // bridge -> page: resubmit a held form
 
@@ -26,7 +28,7 @@
   const userActivation = navigator.userActivation;
 
   let rules = null;       // { host: 'Allow' | 'Block' } once loaded
-  let paused = false;
+  let promptsOff = false;
   const heldForms = new Map();
   let formSeq = 0;
   let bypassForm = null;
@@ -35,7 +37,7 @@
     try {
       const cfg = JSON.parse(e.detail);
       rules = cfg.rules || {};
-      paused = !!cfg.paused;
+      promptsOff = !!cfg.promptsOff;
     } catch (_) {}
   });
 
@@ -63,16 +65,15 @@
 
   // 'allow' | 'block' | 'ask'
   function decide(url) {
-    if (paused) return 'allow';
-    if (!url) return 'block';
+    if (!url) return promptsOff ? 'allow' : 'block';
     const scheme = url.protocol.replace(':', '').toLowerCase();
-    if (scheme === 'about' || scheme === 'javascript' || !scheme) return 'block';
+    if (scheme === 'about' || scheme === 'javascript' || !scheme) return promptsOff ? 'allow' : 'block';
     if (!rules) return 'ask'; // rules not loaded yet: let the background decide
     const host = url.hostname.toLowerCase();
     const p = host ? rules[host] : undefined;
     if (p === 'Block') return 'block';
     if (p === 'Allow') return 'allow';
-    return 'ask';
+    return promptsOff ? 'allow' : 'ask';
   }
 
   function send(kind, url, extra) {
@@ -118,7 +119,7 @@
     const url = resolveUrl(rawUrl);
     const d = decide(url);
     if (d === 'allow') {
-      if (isActive() || paused) return origOpen.apply(window, arguments);
+      if (isActive() || promptsOff) return origOpen.apply(window, arguments);
       // No user gesture: Chrome's own blocker would stop it, so let the
       // extension open it instead.
       send('open', url);
@@ -145,7 +146,7 @@
     const url = resolveUrl(a.href);
     const d = decide(url);
     if (d === 'allow') {
-      if (isActive() || paused) return true;
+      if (isActive() || promptsOff) return true;
       if (ev) ev.preventDefault();
       send('open', url);
       return false;
@@ -218,7 +219,7 @@
       } catch (_) {}
     }
     const d = decide(url);
-    if (d === 'allow' && (isActive() || paused)) return true;
+    if (d === 'allow' && (isActive() || promptsOff)) return true;
     if (ev) ev.preventDefault();
     if (d === 'block') { send('blocked', url); return false; }
     if (method === 'get') {

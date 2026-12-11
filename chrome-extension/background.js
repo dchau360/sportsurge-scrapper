@@ -68,7 +68,7 @@ chrome.webNavigation.onCommitted.addListener((d) => {
   if (d.frameId === 0) { serial(() => resetTab(d.tabId)); updateIcon(d.tabId, d.url); }
 });
 
-// ---- toolbar icon: grey where blocking is off ------------------------------
+// ---- toolbar icon: grey where prompts are off ------------------------------
 const ICON_ON = { 16: 'icons/icon16.png', 32: 'icons/icon32.png', 48: 'icons/icon48.png', 128: 'icons/icon128.png' };
 const ICON_OFF = { 16: 'icons/off16.png', 32: 'icons/off32.png', 48: 'icons/off48.png', 128: 'icons/off128.png' };
 
@@ -76,7 +76,7 @@ async function updateIcon(tabId, url) {
   const host = hostOf(url || '');
   const on = host ? await isActiveOn(host) : false;
   chrome.action.setIcon({ tabId, path: on ? ICON_ON : ICON_OFF }).catch(() => {});
-  chrome.action.setTitle({ tabId, title: on ? 'Pop-up Guard: blocking pop-ups here' : 'Pop-up Guard: off on this site' }).catch(() => {});
+  chrome.action.setTitle({ tabId, title: on ? 'Pop-up Guard: asking about pop-ups here' : 'Pop-up Guard: only Block rules apply here' }).catch(() => {});
 }
 
 async function updateAllIcons() {
@@ -116,22 +116,20 @@ async function openFor(req) {
 }
 
 // ---- the decision ----------------------------------------------------------
-// Returns nothing; may open, drop, or queue a prompt.
+// Returns nothing; may open, drop, or queue a prompt. Where prompts are off
+// for the site, Block rules still apply and everything else opens.
 async function handleAttempt(req) {
+  const prompting = await isActiveOn(await topHostOf(req.tabId, req.sourceUrl));
   const scheme = schemeOf(req.url);
   if (!scheme || scheme === 'about' || scheme === 'javascript') {
-    await countBlocked(req.tabId);
-    return;
-  }
-  if (!(await isActiveOn(await topHostOf(req.tabId, req.sourceUrl)))) {
-    await openFor(req);
+    if (prompting) await countBlocked(req.tabId);
     return;
   }
   const host = hostOf(req.url);
+  const policy = host ? await getPolicy(host) : 'Ask';
+  if (policy === 'Block') { await countBlocked(req.tabId); return; }
+  if (policy === 'Allow' || !prompting) { await openFor(req); return; }
   if (host) {
-    const policy = await getPolicy(host);
-    if (policy === 'Block') { await countBlocked(req.tabId); return; }
-    if (policy === 'Allow') { await openFor(req); return; }
     const denied = await session('deniedUntil', {});
     if ((denied[host] || 0) > Date.now()) { await countBlocked(req.tabId); return; }
   }
@@ -209,7 +207,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     switch (msg && msg.type) {
       case 'getConfig': {
         const top = sender.tab ? hostOf(sender.tab.url || '') || (sender.frameId === 0 ? hostOf(sender.url) : '') : '';
-        return { rules: await getRules(), paused: !(await isActiveOn(top)) };
+        return { rules: await getRules(), promptsOff: !(await isActiveOn(top)) };
       }
       case 'popupRequest': return serial(async () => {
         if (tabId == null) return null;
@@ -253,10 +251,11 @@ async function checkNewTab(tabId, url, sourceTabId, sourceFrameId) {
   if (!url || url.startsWith('chrome') || url.startsWith('edge:')) return;
   const scheme = schemeOf(url);
   if (scheme !== 'http' && scheme !== 'https') return;
-  if (!(await isActiveOn(await topHostOf(sourceTabId)))) return;
   const host = hostOf(url);
   const policy = await getPolicy(host);
   if (policy === 'Allow') return;
+  // Where prompts are off, only Block rules close tabs.
+  if (policy !== 'Block' && !(await isActiveOn(await topHostOf(sourceTabId)))) return;
   // Give the content script's "user opened this" note time to arrive.
   await new Promise((r) => setTimeout(r, 400));
   await serial(async () => {
